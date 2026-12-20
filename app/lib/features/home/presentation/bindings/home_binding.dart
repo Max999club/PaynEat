@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../../app/config/feature_flags.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/printing/receipt_printer_service.dart';
 import '../../../../core/services/printer_settings_service.dart';
@@ -243,7 +244,22 @@ class HomeBinding extends Bindings {
       role == UserRole.admin || role == UserRole.manager;
 
   /// เมนูที่แต่ละบทบาทเห็น — เป็นฟังก์ชันบริสุทธิ์จึงเขียนเทสต์ได้ง่าย
-  static List<HomeDestination> destinationsForRole(String role) {
+  ///
+  /// [simpleShop] = ซ่อนผู้ช่วย AI (ดู [FeatureFlags]) — ค่าเริ่มต้นมาจากตอน build ลูกหนี้ไม่ซ่อน
+  /// เพราะร้านอาหารให้ลูกค้าประจำค้างจ่ายได้
+  static List<HomeDestination> destinationsForRole(
+    String role, {
+    bool simpleShop = FeatureFlags.simpleShop,
+  }) {
+    final all = _destinationsForRole(role);
+    if (!simpleShop) return all;
+    const hidden = {'home_nav_ai_assistant'};
+    return all
+        .where((destination) => !hidden.contains(destination.label))
+        .toList(growable: false);
+  }
+
+  static List<HomeDestination> _destinationsForRole(String role) {
     // labels are translation keys — resolved with `.tr` where they are
     // displayed (AppBar title, nav rail/bar/drawer) so they stay in sync
     // when the user switches language at runtime.

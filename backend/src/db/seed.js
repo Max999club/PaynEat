@@ -280,9 +280,101 @@ const TABLES_BRANCH_2 = [
   { name: 'TL-VIP', zone: 'ห้องส่วนตัว', seats: 8 },
 ];
 
+// ชุดเริ่มต้นของร้านจริง (SEED_PROFILE=shop — ตัวติดตั้งร้าน deploy/shop/) — มีแค่สิ่งที่ร้านต้องใช้วันแรก:
+// บัญชีพนักงาน (รหัสผ่านจาก SEED_*_PASSWORD), สาขาเดียว, หมวดเมนูพื้นฐาน และโต๊ะ 10 ตัว ไม่มีเมนู ลูกค้า
+// เลขผู้เสียภาษี หรือกะที่เปิดค้างไว้แบบเดโม เพราะข้อมูลปลอมพวกนั้นจะไปโผล่ในบิลและรายงานของร้านจริง
+// prettier-ignore
+const SHOP_USERS = [
+  { name: 'เจ้าของร้าน', username: 'admin', role: 'admin' },
+  { name: 'ผู้จัดการ', username: 'manager', role: 'manager' },
+  { name: 'พนักงานเสิร์ฟ 1', username: 'waiter1', role: 'waiter' },
+  { name: 'พนักงานเสิร์ฟ 2', username: 'waiter2', role: 'waiter' },
+  { name: 'ครัว', username: 'kitchen', role: 'kitchen' },
+  { name: 'แคชเชียร์', username: 'cashier', role: 'cashier' },
+];
+
+const SHOP_BRANCH = { name: 'ร้านหลัก', code: 'MAIN', address: '' };
+
+const SHOP_TABLE_COUNT = 10;
+
+/** รหัสผ่านของบัญชีร้านจริง — ต้องตั้งผ่าน env เสมอ ไม่ว่า NODE_ENV จะเป็นอะไร (ไม่มีรหัสเดโมให้ถอยไปใช้) */
+const shopSeedPassword = (user) => {
+  const envKey = SEED_PASSWORD_ENV_KEYS[user.username];
+  const value = process.env[envKey];
+  if (!value) {
+    throw new Error(
+      `ต้องตั้งค่า ${envKey} ก่อนสร้างบัญชี "${user.username}" ของร้าน (SEED_PROFILE=shop) — ` +
+        'ตัวติดตั้งร้านสุ่มค่าให้ในไฟล์ .env อยู่แล้ว',
+    );
+  }
+  return value;
+};
+
+const seedShop = (db) => {
+  const run = db.transaction(() => {
+    const userCount = db.prepare('SELECT COUNT(*) AS c FROM users').get().c;
+    if (userCount === 0) {
+      const insertUser = db.prepare(
+        'INSERT INTO users (name, username, password_hash, role) VALUES (?, ?, ?, ?)',
+      );
+      for (const user of SHOP_USERS) {
+        insertUser.run(
+          user.name,
+          user.username,
+          bcrypt.hashSync(shopSeedPassword(user), 10),
+          user.role,
+        );
+      }
+    }
+
+    const branchCount = db.prepare('SELECT COUNT(*) AS c FROM branches').get().c;
+    if (branchCount === 0) {
+      db.prepare('INSERT INTO branches (name, code, address) VALUES (?, ?, ?)').run(
+        SHOP_BRANCH.name,
+        SHOP_BRANCH.code,
+        SHOP_BRANCH.address,
+      );
+    }
+    const branchId = db.prepare('SELECT id FROM branches ORDER BY id LIMIT 1').get().id;
+
+    const membershipCount = db.prepare('SELECT COUNT(*) AS c FROM user_branches').get().c;
+    if (membershipCount === 0) {
+      const insertMembership = db.prepare(
+        'INSERT OR IGNORE INTO user_branches (user_id, branch_id) VALUES (?, ?)',
+      );
+      const staff = db.prepare("SELECT id FROM users WHERE role <> 'admin'").all();
+      for (const user of staff) insertMembership.run(user.id, branchId);
+    }
+
+    const categoryCount = db.prepare('SELECT COUNT(*) AS c FROM categories').get().c;
+    if (categoryCount === 0) {
+      const insertCategory = db.prepare(
+        'INSERT INTO categories (name, name_en, icon, sort_order) VALUES (?, ?, ?, ?)',
+      );
+      // หมวดขายตามน้ำหนัก (ตาชั่ง) ไม่ใส่ — ร้านอาหารทั่วไปไม่ใช้
+      for (const category of CATEGORIES.filter((c) => c.sortOrder <= 7)) {
+        insertCategory.run(category.name, category.nameEn, category.icon, category.sortOrder);
+      }
+    }
+
+    const tableCount = db.prepare('SELECT COUNT(*) AS c FROM dining_tables').get().c;
+    if (tableCount === 0) {
+      const insertTable = db.prepare(
+        'INSERT INTO dining_tables (name, zone, seats, branch_id, qr_token) VALUES (?, ?, ?, ?, ?)',
+      );
+      for (let i = 1; i <= SHOP_TABLE_COUNT; i += 1) {
+        insertTable.run(`โต๊ะ ${i}`, 'ในร้าน', 4, branchId, randomUUID());
+      }
+    }
+  });
+  run();
+  return db;
+};
+
 /** `migrations`: ใช้เฉพาะเทสต์ที่ต้องการฐานข้อมูลรุ่นเก่า (seed บน schema ถึง migration ที่กำหนด) */
 export const seed = ({ migrations } = {}) => {
   migrate({ migrations });
+  if (process.env.SEED_PROFILE === 'shop') return seedShop(getDb());
   const db = getDb();
 
   const run = db.transaction(() => {

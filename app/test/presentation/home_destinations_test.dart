@@ -118,4 +118,53 @@ void main() {
       }
     });
   });
+
+  // ชุดติดตั้งร้าน (SIMPLE_SHOP=true) ซ่อนผู้ช่วย AI แต่ห้ามเผลอซ่อนเมนูหลักของร้าน รวมถึงลูกหนี้ (ร้านให้ค้างจ่าย)
+  group('เมนูนำทางแบบร้านอาหารทั่วไป (SIMPLE_SHOP)', () {
+    List<String> labels(String role, {required bool simpleShop}) =>
+        HomeBinding.destinationsForRole(
+          role,
+          simpleShop: simpleShop,
+        ).map((d) => d.label).toList();
+
+    test('admin ไม่เห็นผู้ช่วย AI แต่ยังเห็นเมนูหลักและลูกหนี้ครบ', () {
+      final simple = labels(UserRole.admin, simpleShop: true);
+      expect(simple, isNot(contains('home_nav_ai_assistant')));
+      for (final label in [
+        'home_nav_dashboard',
+        'home_nav_tables',
+        'home_nav_orders',
+        'home_nav_kitchen',
+        'home_nav_menu',
+        'home_nav_receivables',
+        'home_nav_shift',
+        'home_nav_reports',
+        'home_nav_settings',
+      ]) {
+        expect(simple, contains(label));
+      }
+    });
+
+    test('แคชเชียร์ยังเห็นลูกหนี้ในโหมดร้านทั่วไป (รับชำระหนี้หน้าร้าน)', () {
+      expect(
+        labels(UserRole.cashier, simpleShop: true),
+        contains('home_nav_receivables'),
+      );
+    });
+
+    test('ปิดโหมดร้านทั่วไปแล้วเมนูกลับมาเหมือนเดิมทุกบทบาท', () {
+      for (final role in [
+        UserRole.admin,
+        UserRole.manager,
+        UserRole.cashier,
+        UserRole.kitchen,
+        UserRole.waiter,
+      ]) {
+        expect(
+          labels(role, simpleShop: false),
+          HomeBinding.destinationsForRole(role).map((d) => d.label).toList(),
+        );
+      }
+    });
+  });
 }

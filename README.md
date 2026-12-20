@@ -21,7 +21,7 @@
   <img alt="Node.js" src="https://img.shields.io/badge/Node.js-22-339933?logo=node.js&logoColor=white">
   <img alt="Express" src="https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white">
   <img alt="SQLite" src="https://img.shields.io/badge/SQLite-3-003B57?logo=sqlite&logoColor=white">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-1267%20passing-2F9E44">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-1276%20passing-2F9E44">
   <a href="LICENSE"><img alt="License: Apache 2.0" src="https://img.shields.io/badge/License-Apache%202.0-blue.svg"></a>
 </p>
 
@@ -29,7 +29,7 @@
 a Flutter client (mobile / tablet / web from one codebase, structured with Clean Architecture + GetX) communicating
 with a Node.js REST + WebSocket backend. It covers the complete floor-to-cash workflow — table map, order taking with
 modifiers, live kitchen display, split payments, receipts, and management dashboards — with role-based access
-control and 1267 automated tests.
+control and 1276 automated tests.
 
 > 👤 **พัฒนาและดูแลโดย [SuruchBoss](https://github.com/SuruchBoss)** — การ fork หรือนำโปรเจกต์นี้ไปต่อยอดทำได้
 > โดยต้องคงไฟล์ [`NOTICE`](NOTICE) ไว้ตามเงื่อนไขของ Apache License 2.0 · ติดต่อผู้พัฒนาได้ทาง
@@ -476,8 +476,32 @@ tag `vX.Y.Z` (ดู [`docs/store/README.md`](docs/store/README.md)) ขณะ�
 และคืนค่าเป็นข้อมูลตัวอย่าง) — การอัปเดตเป็นเวอร์ชันล่าสุดทำได้โดยวางคำสั่งเดิมซ้ำ (ข้อมูลเดิมยังคงอยู่)
 สคริปต์ที่รันคือ [`deploy/demo/install-demo.ps1`](deploy/demo/install-demo.ps1) ซึ่งตรวจสอบเนื้อหาได้ก่อนรัน
 
-> ⚠️ การตั้งค่านี้สำหรับเดโมเท่านั้น (บัญชีเดโม, ตาชั่งจำลอง, `JWT_SECRET` ที่เผยแพร่เป็นสาธารณะ) — การใช้งานในร้านจริงให้ใช้ทางเลือก A/B
-> ตาม [SECURITY.md](SECURITY.md) · image เป็น x86-64 (เครื่อง Windows ทั่วไป)
+> ⚠️ การตั้งค่านี้สำหรับเดโมเท่านั้น (บัญชีเดโม, ตาชั่งจำลอง, `JWT_SECRET` ที่เผยแพร่เป็นสาธารณะ) — การใช้งานในร้านจริงให้ใช้ทางเลือก E (หรือ A/B
+> ตาม [SECURITY.md](SECURITY.md)) · image เป็น x86-64 (เครื่อง Windows ทั่วไป)
+
+### 🅴 ทางเลือก E — ใช้งานจริงในร้าน: Windows + Docker Desktop บรรทัดเดียว
+
+ชุดติดตั้งสำหรับร้านจริงของ fork นี้ ([`deploy/shop/`](deploy/shop/)) — ใช้วิธีเดียวกับทางเลือก D แต่ตั้งค่าแบบ production ให้ครบ:
+**คู่มือทีละขั้นสำหรับเจ้าของร้านอยู่ที่ [`deploy/shop/SHOP-INSTALL.md`](deploy/shop/SHOP-INSTALL.md)**
+
+1. เปิด **Docker Desktop** รอจนขึ้น **Engine running** แล้วเปิด **PowerShell** วางคำสั่งนี้:
+
+   ```powershell
+   [Net.ServicePointManager]::SecurityProtocol = 3072; iex ((New-Object Net.WebClient).DownloadString('https://github.com/Max999club/PaynEat/releases/download/shop/install-shop.ps1'))
+   ```
+
+2. ตัวติดตั้งสุ่ม `JWT_SECRET` และรหัสผ่านพนักงาน 6 บัญชีใหม่ของร้าน (`.env` + `PaynEat-passwords.txt` ในโฟลเดอร์ `PaynEat-Shop`)
+   ขอสิทธิ์ Windows เปิดพอร์ต 8080 ให้เครือข่าย Private แล้วแสดงที่อยู่ `http://<IP เครื่องนี้>:8080` ให้เปิดจากแท็บเล็ต/มือถือใน Wi-Fi ร้าน
+
+ต่างจากเดโม: `NODE_ENV=production`, ไม่มีบัญชีเดโม, ข้อมูลเริ่มต้นแบบร้านจริง (`SEED_PROFILE=shop`: สาขาเดียว หมวดเมนูพื้นฐาน โต๊ะ 10 ตัว
+ไม่มีเมนู/ลูกค้า/เลขผู้เสียภาษีปลอม และไม่มีกะเปิดค้าง), หน้าเว็บกับ API อยู่ที่อยู่เดียวกัน (nginx ส่งต่อ `/api` และ `/socket.io`
+แอปเว็บ build ด้วย `API_BASE_URL=same-origin`) จึงไม่ต้อง build ใหม่ตาม IP ของร้านและพอร์ต 3000 ไม่เปิดออก LAN, ซ่อนเมนูที่ร้านอาหารทั่วไปไม่ใช้
+(`SIMPLE_SHOP=true`: ตาชั่ง หลายสาขา ERP ผู้ช่วย AI ภาษาเกาหลี — โค้ดยังอยู่ครบ ส่วนลูกหนี้/ค้างจ่ายและ QR สั่งเองยังแสดง) และคัดลอกไฟล์สำรองทุกไฟล์ออกมาที่โฟลเดอร์ `backups`
+บนดิสก์ Windows พร้อมไฟล์ดับเบิลคลิก **Start / Stop / Open backups folder / Restore a backup** — image build และ smoke test ทุกครั้งที่
+`main` เปลี่ยนใน [`shop-images.yml`](.github/workflows/shop-images.yml) แล้วเผยแพร่ที่ release `shop` (ดู `docs/DECISIONS.md` #103)
+
+> ⚠️ ยังเป็น `http://` ในวง LAN (ไม่มี HTTPS) ห้าม forward พอร์ต 8080 ออกอินเทอร์เน็ต และพิมพ์ใบเสร็จจากหน้าเว็บยังไม่ได้ (ต้องใช้แอป Android)
+> ตัวติดตั้งแบบไม่ต้องมี Docker ยังเป็นงานของ ticket 34
 
 ---
 
@@ -646,7 +670,16 @@ tag `vX.Y.Z` (ดู [`docs/store/README.md`](docs/store/README.md)) ขณะ�
     [คู่มือติดตั้ง](https://suruchboss.github.io/PaynEat/install.html#backup) หัวข้อสำรองและกู้คืนข้อมูล · ดู `docs/tickets/33-automatic-backup.md`,
     `docs/DECISIONS.md` #94)
 
+31. **ติดตั้งแบบร้านจริงแล้วเปิดจากแท็บเล็ต** (ทางเลือก E) → ตัวติดตั้งเปิด `PaynEat-passwords.txt` ให้ → เข้าสู่ระบบ `admin` ด้วยรหัสในไฟล์
+    → ผังโต๊ะมี "โต๊ะ 1" ถึง "โต๊ะ 10" แต่ **จัดการเมนู** ว่าง (ไม่มีข้อมูลเดโม) และแถบเมนูไม่มี **ผู้ช่วย AI** (ลูกหนี้ยังอยู่)
+    → เปิด `http://<IP ที่ตัวติดตั้งแสดง>:8080` บนมือถือใน Wi-Fi เดียวกัน → ใต้ปุ่มเข้าสู่ระบบเขียนว่า "เชื่อมต่อ http://<IP>:8080"
+    (ที่อยู่เดียวกับหน้าเว็บ) → **ตั้งค่า → สำรองข้อมูลตอนนี้** → ไฟล์ใหม่โผล่ในโฟลเดอร์ `PaynEat-Shop\backups` ทันที
+    (ดู [`deploy/shop/SHOP-INSTALL.md`](deploy/shop/SHOP-INSTALL.md), `docs/DECISIONS.md` #103)
+
 **กฎทางธุรกิจที่ทดลองได้**
+
+- **ชุดร้านจริง** (ทางเลือก E) → เข้าสู่ระบบด้วย `admin` / `admin123` → ถูกปฏิเสธ (ไม่มีบัญชีเดโม) · หน้า **ตั้งค่า** ไม่มีหัวข้อตาชั่งและการเชื่อม ERP
+  และตัวเลือกภาษามีแค่ไทย/อังกฤษ · ฟอร์มเมนูไม่มีสวิตช์ "ขายตามน้ำหนัก" · วางคำสั่งติดตั้งซ้ำ → รหัสผ่านและข้อมูลเดิมยังอยู่ (ไม่สุ่มใหม่ทับ)
 
 - **สำรองข้อมูล** (ทางเลือก A/B/D) → รัน `npm run db:restore` ระหว่างเซิร์ฟเวอร์ยังเปิดอยู่ → คำสั่งปฏิเสธพร้อมบอกวิธีหยุดเซิร์ฟเวอร์
   (กู้คืนทับข้อมูลที่กำลังใช้ไม่ได้) · เข้าสู่ระบบเป็น `cashier` หรือ `waiter` → ไม่เห็นการ์ดสำรองข้อมูลและแถบเตือน (API ได้รับ 403) ·
@@ -796,8 +829,8 @@ tag `vX.Y.Z` (ดู [`docs/store/README.md`](docs/store/README.md)) ขณะ�
 ### 🧪 การรันเทสต์
 
 ```bash
-cd backend && npm test      # 574 เคส — รวมเทสต์ที่ไล่เส้นทางทั้งร้าน 17 ขั้น
-cd app && flutter test      # 633 เคส — domain / controller / widget
+cd backend && npm test      # 577 เคส — รวมเทสต์ที่ไล่เส้นทางทั้งร้าน 17 ขั้น
+cd app && flutter test      # 639 เคส — domain / controller / widget
 cd app && flutter test test_e2e   # 60 เคส — แอปจริงคุยกับ backend จริง (ต้อง npm ci ใน backend ก่อน)
 ```
 
@@ -1052,6 +1085,11 @@ cd app && flutter test test_e2e   # 60 เคส — แอปจริงคุ
 ### 🔐 ระบบ
 
 - JWT + แบ่งสิทธิ์ 5 บทบาท บังคับใช้ทั้งฝั่ง API และการแสดงเมนูในแอป
+- **ชุดติดตั้งร้านจริงบน Windows** (ทางเลือก E, `deploy/shop/`) — สุ่มรหัสลับ/รหัสผ่านของร้าน ไม่มีบัญชีหรือข้อมูลเดโม แท็บเล็ตในร้านเปิดผ่าน
+  `http://<IP เครื่องร้าน>:8080` ได้ทันทีเพราะหน้าเว็บกับ API อยู่ที่อยู่เดียวกัน (`API_BASE_URL=same-origin`) และคัดลอกไฟล์สำรองออกมาบนดิสก์ Windows
+  พร้อมไฟล์กู้คืนแบบดับเบิลคลิก (ดู [`deploy/shop/SHOP-INSTALL.md`](deploy/shop/SHOP-INSTALL.md), `docs/DECISIONS.md` #103)
+- **โหมดร้านอาหารทั่วไป** (`SIMPLE_SHOP=true` ตอน build เว็บ) ซ่อนเมนูและหัวข้อตั้งค่าของตาชั่ง หลายสาขา ERP ผู้ช่วย AI และภาษาเกาหลี (ลูกหนี้/ค้างจ่ายและ QR สั่งเองยังอยู่)
+  เพื่อให้จอไม่รก — ซ่อนแค่หน้าจอ โค้ดและสิทธิ์ฝั่ง API ยังเหมือนเดิม build ใหม่โดยไม่ใส่ค่านี้ก็กลับมาครบ
 - UI ปรับตามขนาดจอ: มือถือ (แถบล่าง) / แท็บเล็ต (rail) / เว็บ (rail แบบขยาย)
 - ไฟสถานะการเชื่อมต่อแบบเรียลไทม์ แจ้งพนักงานทันทีเมื่อการเชื่อมต่อขาด
 - **แสดงจำนวนรายการที่รอ sync** เมื่อการเชื่อมต่อขาดขณะสั่งอาหารเพิ่ม (badge บน AppBar) และส่งขึ้นระบบ
@@ -1422,13 +1460,13 @@ _unsubscribers.add(socket.on(SocketEvents.kitchenTicket, (_) => load()));
 ## 🧪 การทดสอบ
 
 ```bash
-cd backend && npm test      # 574 เคส
-cd app && flutter test      # 633 เคส
+cd backend && npm test      # 577 เคส
+cd app && flutter test      # 639 เคส
 cd app && flutter test test_e2e   # 60 เคส (ต้อง npm ci ใน backend ก่อน)
 node --test scripts/android-version.test.mjs   # 3 เคส — versionCode ของ build Google Play (ไม่นับใน badge)
 ```
 
-badge นับเฉพาะเทสต์ของ backend และแอป (574 + 633 + 60) ส่วนเทสต์ของสคริปต์ `android-version.mjs` ตรวจว่า tag `vX.Y.Z` ให้ค่า `versionCode` ที่เพิ่มขึ้นเสมอ
+badge นับเฉพาะเทสต์ของ backend และแอป (577 + 639 + 60) ส่วนเทสต์ของสคริปต์ `android-version.mjs` ตรวจว่า tag `vX.Y.Z` ให้ค่า `versionCode` ที่เพิ่มขึ้นเสมอ
 และหยุดพร้อมแจ้งเหตุผลเมื่อ tag ผิดรูปแบบหรือเกินช่วง — รันก่อน build ทุกครั้งใน workflow `android-release.yml` (ดู `docs/DECISIONS.md` #75)
 
 **E2E — แอปทำงานร่วมกับ backend จริง (60 เคส)** — `app/test_e2e/` เปิด backend จริง
@@ -1484,7 +1522,7 @@ backend และโหมดสาธิต: ใบกำกับภาษี�
 เพื่อยืนยันว่า API ตอบ `/health`, เข้าสู่ระบบได้, ตาชั่งจำลองทำงานอยู่ และเว็บตอบ 200 — เมื่อผ่านแล้วจึงอัปโหลดเป็น release `demo` ของทางเลือก D
 (job นี้ป้องกันไม่ให้ Dockerfile ที่ build ไม่ผ่านหลุดรอดโดยไม่มีการแจ้งเตือน ดู `docs/DECISIONS.md` #63, #65)
 
-**Backend (574 เคส)** — `node:test` + `supertest` ทดสอบผ่าน HTTP จริงบนฐานข้อมูลที่แยกต่างหาก
+**Backend (577 เคส)** — `node:test` + `supertest` ทดสอบผ่าน HTTP จริงบนฐานข้อมูลที่แยกต่างหาก
 เทสต์หลักคือ `tests/order-flow.test.js` ซึ่งครอบคลุมเส้นทางการทำงานของร้านตั้งแต่ต้นจนจบใน 17 ขั้น:
 
 > เลือกโต๊ะ → เปิดออเดอร์พร้อมตัวเลือกเสริม → ตรวจว่ายอดคำนวณถูกต้อง → โต๊ะเปลี่ยนเป็นไม่ว่าง →
@@ -1596,7 +1634,9 @@ sync เมนูเช่นเดียวกัน → การแก้จ�
 (2 เคส) ยืนยันว่า CSP header เปิดอยู่ทุก endpoint ยกเว้น `/docs` (Swagger UI ต้องใช้ inline
 script/style) — `seed-production-safety.test.js` (2 เคส) ยืนยันว่า `NODE_ENV=production`
 ปฏิเสธการ seed บัญชีด้วยรหัสผ่านเดโมที่เปิดเผยอยู่แล้ว (`admin123` ฯลฯ) ต้องตั้ง `SEED_*_PASSWORD` เองก่อน
-เสมอ (ดู `docs/DECISIONS.md` #20)
+เสมอ (ดู `docs/DECISIONS.md` #20) — `seed-shop-profile.test.js` (3 เคส) ยืนยันว่า `SEED_PROFILE=shop` (ชุดติดตั้งร้านจริง)
+ไม่ยอมสร้างบัญชีถ้ายังไม่ได้ตั้งรหัสผ่าน สร้างแค่บัญชี สาขาเดียว หมวดเมนู และโต๊ะ 10 ตัว โดยไม่มีเมนู ลูกค้า เลขผู้เสียภาษี หรือกะของเดโม
+และรันซ้ำได้โดยไม่สร้างข้อมูลซ้ำ (ดู `docs/DECISIONS.md` #103)
 
 `production-defaults.test.js` (13 เคส) ตรวจค่าเริ่มต้นสำหรับ production (T19, `docs/DECISIONS.md` #83):
 - `NODE_ENV=production` ไม่ยอมเริ่มเมื่อ `JWT_SECRET` เป็นค่าตัวอย่างใน repository หรือสั้นกว่า 32 ตัวอักษร แต่เริ่มได้เมื่อเป็นค่าสุ่มยาวพอ
@@ -1777,7 +1817,7 @@ PaynEat ERP (severity ตาม status, latency `"0.231s"`, ตัด query stri
 เบอร์ อีเมล เลขผู้เสียภาษี ที่อยู่ รหัสผ่าน หรือ token ลงใน log, JSON ที่ไม่ถูกต้องซึ่งมีรหัสผ่านได้รับ 400 (เดิม 500) โดยเนื้อหา body ไม่ถูกบันทึก
 และ QR token ของโต๊ะไม่ปรากฏใน log (ดู `docs/DECISIONS.md` #68)
 
-**Flutter (633 เคส)** — แบ่งเป็น 3 ระดับ:
+**Flutter (639 เคส)** — แบ่งเป็น 3 ระดับ:
 
 | ระดับ | ไฟล์ | ทดสอบอะไร |
 |---|---|---|
@@ -1823,7 +1863,8 @@ PaynEat ERP (severity ตาม status, latency `"0.231s"`, ตัด query stri
 | Controller | `report_controller_test.dart` | เลือกช่วงเวลารายงาน, จัดการ error ของ topItems/dailySales โดยไม่แสดงต่อผู้ใช้ |
 | Controller | `shift_controller_test.dart` | โหลดกะปัจจุบัน+ประวัติพร้อมกัน, guard ปิดกะโดยไม่มีกะเปิดอยู่, `startNewShift` เคลียร์ผลปิดกะเดิม, `loadZReport` ดึง Z-report ของกะที่ระบุสำเร็จ (ticket 12) |
 | Controller | `split_bill_controller_test.dart` | เลือก/ยกเลิกเลือกรายการ, ดึงพรีวิว, `canPay`/`change` |
-| Controller | `home_destinations_test.dart` | เมนูที่แต่ละบทบาทเห็น (ป้องกันสิทธิ์รั่วไหล) — รวมถึงยืนยันว่าพนักงานเสิร์ฟเห็นเมนู "ครัว" โดยเจตนา (mirror สิทธิ์ backend), เมนูลูกหนี้แสดงเฉพาะ admin/manager/cashier และ role ที่ไม่รู้จักต้อง fail-safe โดยเห็นเฉพาะบัญชีของตนเอง ไม่ได้รับชุดสิทธิ์กว้างจาก wildcard โดยไม่แจ้ง |
+| Controller | `home_destinations_test.dart` | เมนูที่แต่ละบทบาทเห็น (ป้องกันสิทธิ์รั่วไหล) — รวมถึงยืนยันว่าพนักงานเสิร์ฟเห็นเมนู "ครัว" โดยเจตนา (mirror สิทธิ์ backend), เมนูลูกหนี้แสดงเฉพาะ admin/manager/cashier และ role ที่ไม่รู้จักต้อง fail-safe โดยเห็นเฉพาะบัญชีของตนเอง ไม่ได้รับชุดสิทธิ์กว้างจาก wildcard โดยไม่แจ้ง และโหมดร้านอาหารทั่วไป (`SIMPLE_SHOP`) ซ่อนแค่ผู้ช่วย AI โดยเมนูหลักและลูกหนี้ยังครบ |
+| Config | `app_config_test.dart` | `API_BASE_URL=same-origin` บนเว็บใช้ที่อยู่เดียวกับหน้าเว็บ (แท็บเล็ตที่เปิดด้วย IP ของเครื่องร้านคุยกับเซิร์ฟเวอร์ได้โดยไม่ต้อง build ใหม่) ค่าที่ตั้งเองยังชนะ |
 | Controller | `storage_service_test.dart` | เก็บเซสชัน และการถอยไปใช้หน่วยความจำ |
 | Controller | `audit_log_controller_test.dart` | ส่ง filter (action/ช่วงวันที่) ไปกับ `load`/`loadMore` ถูกต้อง, `setDateRange` แปลงเป็น ISO date และล้าง filter ได้, `hasMore`/pagination (ticket 14) |
 | Controller | `ai_assistant_controller_test.dart` | `ask` trim คำถาม/ล้างช่องพิมพ์/เก็บคำตอบ+กราฟ, ป้องกันคำถามว่าง/ยาวเกิน/ส่งซ้อนกันขณะรอคำตอบเดิม, แยก `errorCode` จาก `ServerFailure` (เช่น `AI_ASSISTANT_DISABLED`) ออกจาก error ทั่วไป (ticket 15) |
@@ -2036,6 +2077,10 @@ CI บน GitHub Actions รัน `dart format` → `flutter analyze` → `dart
   (#101, `docs/DECISIONS.md` #100) และ T03 เขตเวลาของร้าน (#94, `docs/DECISIONS.md` #101) เสร็จแล้ว · ตอนนี้พักงานชั่วคราว
   หลังพักทำ T20, T21, T23 และตัวติดตั้ง Windows (ticket 34) ให้ครบก่อนร้านจริงร้านแรก แล้วปิดด้วยการทดสอบแบบเจ้าของร้านใช้จริงทั้งกะ
   บนเครื่องที่ติดตั้งด้วยตัวติดตั้งนั้น (`docs/DECISIONS.md` #93, #99)
+- [x] **ชุดติดตั้งร้านจริงบน Docker Desktop (fork Max999club)** — ทางเลือก E: ตัวติดตั้งบรรทัดเดียวที่สุ่มรหัสลับ/รหัสผ่านของร้าน
+  ข้อมูลเริ่มต้นแบบร้านจริง (`SEED_PROFILE=shop`) แท็บเล็ตในร้านเปิดผ่าน IP ได้โดยไม่ต้อง build ใหม่ (`API_BASE_URL=same-origin` + nginx ส่งต่อ API)
+  ซ่อนฟีเจอร์ที่ร้านอาหารทั่วไปไม่ใช้ (`SIMPLE_SHOP`) และคัดลอกไฟล์สำรองออกมาบนดิสก์ Windows — ยังต้องมี Docker Desktop
+  จึงไม่ปิด ticket 34 (ดู `docs/DECISIONS.md` #103)
 - [ ] **ตัวติดตั้ง Windows สำหรับร้านจริง (ticket 34)** — ดาวน์โหลดไฟล์เดียว ติดตั้งเองโดยไม่ต้องมีคนไอที ไม่ต้องใช้ Docker หรือ Node
   ไม่มีรหัสผ่านหรือ secret ของเดโม ระบบเริ่มเองตอนเปิดเครื่อง และแท็บเล็ตทุกเครื่องในร้านเปิดที่อยู่เดียวกันได้ทันที (ดู `docs/DECISIONS.md` #99)
 - [ ] **ภาพแชร์ลิงก์และไอคอนเว็บแอปตรงกับระบบจริง** — ภาพตัวอย่างเมื่อแชร์ลิงก์ไม่มีตัวเลขที่ล้าสมัย และไอคอนเมื่อติดตั้งเว็บแอปเป็นโลโก้ PaynEat (ดู ticket 31)

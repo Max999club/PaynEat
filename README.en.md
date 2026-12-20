@@ -24,7 +24,7 @@
   <img alt="Node.js" src="https://img.shields.io/badge/Node.js-22-339933?logo=node.js&logoColor=white">
   <img alt="Express" src="https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white">
   <img alt="SQLite" src="https://img.shields.io/badge/SQLite-3-003B57?logo=sqlite&logoColor=white">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-1267%20passing-2F9E44">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-1276%20passing-2F9E44">
   <a href="LICENSE"><img alt="License: Apache 2.0" src="https://img.shields.io/badge/License-Apache%202.0-blue.svg"></a>
 </p>
 
@@ -32,7 +32,7 @@
 a Flutter client (mobile / tablet / web from one codebase, structured with Clean Architecture + GetX) communicating
 with a Node.js REST + WebSocket backend. It covers the complete floor-to-cash workflow — table map, order taking with
 modifiers, live kitchen display, split payments, receipts, and management dashboards — with role-based access
-control and 1267 automated tests.
+control and 1276 automated tests.
 
 > 👤 **Created and maintained by [SuruchBoss](https://github.com/SuruchBoss)** — forks and derivative works are
 > welcome, provided that the [`NOTICE`](NOTICE) file is retained as required by the Apache License 2.0. Contact:
@@ -494,8 +494,35 @@ user's home folder contains double-click **Start / Stop / Reset PaynEat data** f
 restores the sample data). Running the same line again updates to the latest version and keeps existing data. The script
 is available for review at [`deploy/demo/install-demo.ps1`](deploy/demo/install-demo.ps1).
 
-> ⚠️ Demo settings only (demo accounts, simulated scale, a published `JWT_SECRET`). A production shop should use Option A/B
-> and follow [SECURITY.md](SECURITY.md). The images are x86-64 (a typical Windows PC).
+> ⚠️ Demo settings only (demo accounts, simulated scale, a published `JWT_SECRET`). A production shop should use Option E (or Option A/B
+> and follow [SECURITY.md](SECURITY.md)). The images are x86-64 (a typical Windows PC).
+
+### 🅴 Option E — Real shop use: Windows + Docker Desktop in one line
+
+This fork's installer for a real restaurant ([`deploy/shop/`](deploy/shop/)) works like Option D but with production settings.
+**A step-by-step guide for shop owners (Thai) is in [`deploy/shop/SHOP-INSTALL.md`](deploy/shop/SHOP-INSTALL.md).**
+
+1. Open **Docker Desktop**, wait for **Engine running**, then open **PowerShell** and paste:
+
+   ```powershell
+   [Net.ServicePointManager]::SecurityProtocol = 3072; iex ((New-Object Net.WebClient).DownloadString('https://github.com/Max999club/PaynEat/releases/download/shop/install-shop.ps1'))
+   ```
+
+2. The installer generates a new random `JWT_SECRET` and new passwords for the 6 staff accounts (`.env` + `PaynEat-passwords.txt`
+   in the `PaynEat-Shop` folder), asks Windows to open port 8080 for Private networks, and prints `http://<this PC's IP>:8080`
+   for tablets and phones on the shop Wi-Fi.
+
+Differences from the demo: `NODE_ENV=production`; no demo accounts; real-shop starting data (`SEED_PROFILE=shop`: one branch,
+basic menu categories, 10 tables, no sample menu, customers or tax ID, and no shift left open); the web page and the API share one
+address (nginx forwards `/api` and `/socket.io`, and the web app is built with `API_BASE_URL=same-origin`), so nothing is rebuilt
+per shop IP and port 3000 stays off the LAN; menus a typical restaurant does not use are hidden (`SIMPLE_SHOP=true`: scale,
+multi-branch, ERP, AI assistant, Korean — the code is still there; receivables and QR self-order stay visible); and every backup is copied to a `backups` folder
+on the Windows disk, with double-click **Start / Stop / Open backups folder / Restore a backup** files. The images are built and
+smoke-tested on every `main` change by [`shop-images.yml`](.github/workflows/shop-images.yml) and published to the `shop`
+release (see `docs/DECISIONS.md` #103).
+
+> ⚠️ Still plain `http://` on the LAN (no HTTPS): never forward port 8080 to the internet. Printing receipts from the web app is
+> not supported yet (use the Android app). An installer that needs no Docker is still ticket 34.
 
 ---
 
@@ -690,7 +717,17 @@ In demo mode, the login page provides a demo-account chip for every role; **a si
     `…-pre-restore.sqlite` (the Docker steps are in the [install guide](https://suruchboss.github.io/PaynEat/install.en.html#backup),
     "Back up and restore" · see `docs/tickets/33-automatic-backup.md`, `docs/DECISIONS.md` #94)
 
+31. **Install for a real shop and open it from a tablet** (Option E) → the installer opens `PaynEat-passwords.txt` → log in as `admin`
+    with the password in that file → the table map has "โต๊ะ 1" to "โต๊ะ 10" but **Menu** is empty (no demo data), and the
+    navigation has no **AI assistant** (Receivables stays) → open `http://<IP shown by the installer>:8080` on a phone on the same Wi-Fi
+    → under the login button it says "Connected to http://<IP>:8080" (the page's own address) → **Settings → Back up now** → the new
+    file appears in `PaynEat-Shop\backups` right away (see [`deploy/shop/SHOP-INSTALL.md`](deploy/shop/SHOP-INSTALL.md), `docs/DECISIONS.md` #103)
+
 **Business rules you can try**
+
+- **Real-shop install** (Option E) → log in as `admin` / `admin123` → rejected (no demo accounts) · **Settings** has no scale
+  or ERP sections and the language choice is Thai/English only · the menu form has no "Sold by weight" switch ·
+  paste the install command again → the passwords and data are kept (nothing is regenerated)
 
 - **Backups** (Options A/B/D) → run `npm run db:restore` while the server is still up → the command refuses and says how to stop
   the server (restoring over data in use is not possible) · log in as `cashier` or `waiter` → no Backups card and no warning
@@ -877,8 +914,8 @@ In demo mode, the login page provides a demo-account chip for every role; **a si
 ### 🧪 Running the tests
 
 ```bash
-cd backend && npm test      # 574 cases — including a 17-step end-to-end walkthrough
-cd app && flutter test      # 633 cases — domain / controller / widget
+cd backend && npm test      # 577 cases — including a 17-step end-to-end walkthrough
+cd app && flutter test      # 639 cases — domain / controller / widget
 cd app && flutter test test_e2e   # 60 cases — the real app talking to the real backend (run npm ci in backend first)
 ```
 
@@ -1191,6 +1228,13 @@ cd app && flutter test test_e2e   # 60 cases — the real app talking to the rea
 ### 🔐 System
 
 - JWT authentication with 5 role-based permission levels, enforced both in the API and in the app's menu visibility
+- **Real-shop installer for Windows** (Option E, `deploy/shop/`) — generates the shop's own secret and passwords, ships no demo
+  accounts or data, lets tablets in the shop open `http://<shop PC IP>:8080` right away because the web page and the API share one
+  address (`API_BASE_URL=same-origin`), and copies backups to the Windows disk with a double-click restore file
+  (see [`deploy/shop/SHOP-INSTALL.md`](deploy/shop/SHOP-INSTALL.md), `docs/DECISIONS.md` #103)
+- **Typical-restaurant mode** (`SIMPLE_SHOP=true` when building the web app) hides the scale, multi-branch, ERP,
+  AI assistant and Korean menus and settings (receivables and QR self-order stay) to keep screens simple — only the screens change; the code and API permissions stay
+  the same, and a build without the flag shows everything again
 - Responsive UI: mobile (bottom nav) / tablet (nav rail) / web (expanded rail)
 - A realtime connection indicator that alerts staff immediately when the connection drops
 - **Pending-sync badge** — if the connection drops while items are being added to an order, an AppBar badge shows
@@ -1585,13 +1629,13 @@ All endpoints share the same response format:
 ## 🧪 Testing
 
 ```bash
-cd backend && npm test      # 574 cases
-cd app && flutter test      # 633 cases
+cd backend && npm test      # 577 cases
+cd app && flutter test      # 639 cases
 cd app && flutter test test_e2e   # 60 cases (run npm ci in backend first)
 node --test scripts/android-version.test.mjs   # 3 cases — the Google Play build's versionCode (not in the badge)
 ```
 
-The badge counts the backend and app tests (574 + 633 + 60). The `android-version.mjs` script tests verify that a `vX.Y.Z` tag always
+The badge counts the backend and app tests (577 + 639 + 60). The `android-version.mjs` script tests verify that a `vX.Y.Z` tag always
 produces a higher `versionCode` and that a malformed or out-of-range tag fails with a reason; the `android-release.yml` workflow runs them
 before every build (see `docs/DECISIONS.md` #75)
 
@@ -1662,7 +1706,7 @@ images from the production Dockerfiles whenever `main` changes (and on every PR 
 and the web app returns 200. Only then are the images uploaded as the `demo` release for Option D. The job ensures that a broken
 Dockerfile cannot go unnoticed (see `docs/DECISIONS.md` #63, #65)
 
-**Backend (574 cases)** — `node:test` + `supertest`, run over real HTTP against an isolated test database.
+**Backend (577 cases)** — `node:test` + `supertest`, run over real HTTP against an isolated test database.
 The central test is `tests/order-flow.test.js`, which covers the entire floor-to-cash path in 17 steps:
 
 > Select a table → open an order with modifiers → verify the total → the table becomes occupied →
@@ -1800,6 +1844,9 @@ expire), and an admin cannot demote or deactivate their own account (#62). `secu
 except `/docs` (Swagger UI requires inline script/style). `seed-production-safety.test.js` (2 cases)
 confirms that `NODE_ENV=production` refuses to seed accounts with the known demo passwords (`admin123` etc.);
 each account's password must first be set explicitly via `SEED_*_PASSWORD` (see `docs/DECISIONS.md` #20).
+`seed-shop-profile.test.js` (3 cases) confirms that `SEED_PROFILE=shop` (the real-shop installer) refuses to create accounts
+without passwords, creates only the accounts, one branch, menu categories and 10 tables with no demo menu, customers, tax ID
+or shift, and can run again without duplicating anything (see `docs/DECISIONS.md` #103).
 
 `production-defaults.test.js` (13 cases) checks the production defaults (T19, `docs/DECISIONS.md` #83):
 - with `NODE_ENV=production`, the server refuses to start when `JWT_SECRET` is a sample value from the repository or
@@ -2015,7 +2062,7 @@ creating and editing a customer / searching by phone leaving no name, phone, e-m
 or token in the log, malformed JSON containing a password returning 400 (previously 500) without exposing the body, and no
 table QR token in the log (see `docs/DECISIONS.md` #68)
 
-**Flutter (633 cases)** — organized into 3 levels:
+**Flutter (639 cases)** — organized into 3 levels:
 
 | Level | File | What it tests |
 |---|---|---|
@@ -2060,7 +2107,8 @@ table QR token in the log (see `docs/DECISIONS.md` #68)
 | Controller | `report_controller_test.dart` | Selecting a report date range, silently swallowing topItems/dailySales errors |
 | Controller | `shift_controller_test.dart` | Loading the current shift + history together, guarding closing a shift with none open, `startNewShift` clearing the previous close result, `loadZReport` fetching a shift's Z-report successfully (ticket 12) |
 | Controller | `split_bill_controller_test.dart` | Selecting/deselecting items, fetching the preview, `canPay`/`change` |
-| Controller | `home_destinations_test.dart` | Per-role menu visibility (guards against permission leaks) — also confirms waiters intentionally see the "Kitchen" tab (mirrors backend permissions), that only admin/manager/cashier see Receivables, and that an unrecognized role fails safe to account-only access instead of silently inheriting a broad permission set from a wildcard case |
+| Controller | `home_destinations_test.dart` | Per-role menu visibility (guards against permission leaks) — also confirms waiters intentionally see the "Kitchen" tab (mirrors backend permissions), that only admin/manager/cashier see Receivables, and that an unrecognized role fails safe to account-only access instead of silently inheriting a broad permission set from a wildcard case; the typical-restaurant mode (`SIMPLE_SHOP`) hides only the AI assistant and keeps every core menu, Receivables included |
+| Config | `app_config_test.dart` | `API_BASE_URL=same-origin` on the web uses the page's own address (a tablet that opened the shop PC's IP talks to the server without a rebuild); an explicit URL still wins |
 | Controller | `storage_service_test.dart` | Storing the session, and falling back to in-memory storage |
 | Controller | `audit_log_controller_test.dart` | Sending filters (action/date range) correctly with `load`/`loadMore`, `setDateRange` converting to ISO dates and clearing filters, `hasMore`/pagination (ticket 14) |
 | Controller | `ai_assistant_controller_test.dart` | `ask` trims the question/clears the input/stores the answer+chart, guards against an empty/too-long question and sending while already waiting on one, and separates a `ServerFailure`'s `errorCode` (e.g. `AI_ASSISTANT_DISABLED`) from a generic error (ticket 15) |
@@ -2306,6 +2354,10 @@ Completed work, planned work, and known limitations, with the reasoning for each
   bill closed (#143, `docs/DECISIONS.md` #97), and T09 a merge carrying the amount paid and discounts (#96, `docs/DECISIONS.md` #98), and T11 real cash kept apart from points with refunds split the same way (#101, `docs/DECISIONS.md` #100), and T03 the store time zone (#94, `docs/DECISIONS.md` #101) are done. Now a pause. After the pause, T20, T21, T23
   and the Windows installer (ticket 34) must be done before the first real shop, closed by a test in which a shop owner runs a whole
   shift on a machine set up with that installer (`docs/DECISIONS.md` #93, #99)
+- [x] **A real-shop installer on Docker Desktop (Max999club fork)** — Option E: a one-line installer that generates the shop's own
+  secret and passwords, real-shop starting data (`SEED_PROFILE=shop`), tablets in the shop connect by IP with no rebuild
+  (`API_BASE_URL=same-origin` + nginx forwarding the API), features a typical restaurant does not use are hidden (`SIMPLE_SHOP`),
+  and backups are copied to the Windows disk — it still needs Docker Desktop, so ticket 34 stays open (see `docs/DECISIONS.md` #103)
 - [ ] **A Windows installer for real shops (ticket 34)** — one file the owner installs without IT help, with no Docker or Node to
   install and no demo password or secret; the system starts with the computer and every tablet in the shop opens the same address
   straight away (see `docs/DECISIONS.md` #99)

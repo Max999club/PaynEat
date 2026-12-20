@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 import '../../../../app/config/app_config.dart';
+import '../../../../app/config/feature_flags.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/localization/locale_service.dart';
@@ -148,68 +149,71 @@ class SettingsPage extends GetView<SettingsController> {
                       hintText: 'settings_promptpay_id_hint'.tr,
                     ),
                   ),
-                  const SizedBox(height: 24),
-                  // ตาชั่งพิมพ์ฉลาก — รูปแบบต้องตรงกับที่ตั้งไว้ในตาชั่ง แอปจึงแยก PLU กับ
-                  // น้ำหนักจากบาร์โค้ดได้ถูก (ดู docs/tickets/19-barcode-scale.md)
-                  SectionHeader(
-                    title: 'settings_scale_title'.tr,
-                    subtitle: 'settings_scale_subtitle'.tr,
-                  ),
-                  const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          controller: controller.scaleLabelPrefixController,
-                          keyboardType: TextInputType.number,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly,
-                            LengthLimitingTextInputFormatter(3),
-                          ],
-                          decoration: InputDecoration(
-                            labelText: 'settings_scale_prefix_label'.tr,
-                            hintText: '20',
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Obx(
-                          () => DropdownButtonFormField<int>(
-                            initialValue: controller.scaleLabelPluDigits.value,
+                  if (FeatureFlags.scale) ...[
+                    const SizedBox(height: 24),
+                    // ตาชั่งพิมพ์ฉลาก — รูปแบบต้องตรงกับที่ตั้งไว้ในตาชั่ง แอปจึงแยก PLU กับ
+                    // น้ำหนักจากบาร์โค้ดได้ถูก (ดู docs/tickets/19-barcode-scale.md)
+                    SectionHeader(
+                      title: 'settings_scale_title'.tr,
+                      subtitle: 'settings_scale_subtitle'.tr,
+                    ),
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: controller.scaleLabelPrefixController,
+                            keyboardType: TextInputType.number,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                              LengthLimitingTextInputFormatter(3),
+                            ],
                             decoration: InputDecoration(
-                              labelText: 'settings_scale_plu_digits_label'.tr,
+                              labelText: 'settings_scale_prefix_label'.tr,
+                              hintText: '20',
                             ),
-                            items: const [4, 5, 6]
-                                .map(
-                                  (digits) => DropdownMenuItem(
-                                    value: digits,
-                                    child: Text('$digits'),
-                                  ),
-                                )
-                                .toList(growable: false),
-                            onChanged: (value) {
-                              if (value != null) {
-                                controller.scaleLabelPluDigits.value = value;
-                              }
-                            },
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Obx(
-                    () => Text(
-                      'settings_scale_example'.trParams({
-                        'plu': '${controller.scaleLabelPluDigits.value}',
-                      }),
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: AppColors.textSecondary,
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Obx(
+                            () => DropdownButtonFormField<int>(
+                              initialValue:
+                                  controller.scaleLabelPluDigits.value,
+                              decoration: InputDecoration(
+                                labelText: 'settings_scale_plu_digits_label'.tr,
+                              ),
+                              items: const [4, 5, 6]
+                                  .map(
+                                    (digits) => DropdownMenuItem(
+                                      value: digits,
+                                      child: Text('$digits'),
+                                    ),
+                                  )
+                                  .toList(growable: false),
+                              onChanged: (value) {
+                                if (value != null) {
+                                  controller.scaleLabelPluDigits.value = value;
+                                }
+                              },
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Obx(
+                      () => Text(
+                        'settings_scale_example'.trParams({
+                          'plu': '${controller.scaleLabelPluDigits.value}',
+                        }),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textSecondary,
+                        ),
                       ),
                     ),
-                  ),
+                  ],
                   const SizedBox(height: 24),
                   // ลูกหนี้ขายเชื่อ: ดอกเบี้ยผิดนัด + สถานะการส่งอีเมล (tickets 21, 23)
                   SectionHeader(
@@ -327,11 +331,13 @@ class SettingsPage extends GetView<SettingsController> {
           // การเชื่อมต่อ (เซิร์ฟเวอร์ร้าน + PaynEat ERP) — admin เท่านั้น (ticket 25)
           if (Get.find<SessionService>().currentUser?.role ==
               UserRole.admin) ...[
-            const SizedBox(height: 12),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 620),
-              child: const ErpConnectionCard(),
-            ),
+            if (FeatureFlags.erp) ...[
+              const SizedBox(height: 12),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 620),
+                child: const ErpConnectionCard(),
+              ),
+            ],
             // สำรองข้อมูล — admin เท่านั้น (ticket 33)
             const SizedBox(height: 12),
             ConstrainedBox(
@@ -412,10 +418,11 @@ class _LanguageCardState extends State<_LanguageCard> {
                 value: 'en',
                 label: Text('settings_language_en'.tr),
               ),
-              ButtonSegment(
-                value: 'ko',
-                label: Text('settings_language_ko'.tr),
-              ),
+              if (FeatureFlags.korean || LocaleService.isKorean)
+                ButtonSegment(
+                  value: 'ko',
+                  label: Text('settings_language_ko'.tr),
+                ),
             ],
             selected: {LocaleService.languageCode},
             showSelectedIcon: false,

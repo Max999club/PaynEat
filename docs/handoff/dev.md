@@ -2,24 +2,27 @@
 
 Current state of the Dev room (POS and ERP share one Dev room). Overwrite this file; do not append history.
 
-_Last updated: 2026-10-11_
+_Last updated: 2026-12-20 (fork Max999club/PaynEat)_
 
 ## In progress
 
-Nothing. POS work is paused at the gate in `docs/DECISIONS.md` #99.
+- Fork `Max999club/PaynEat`: real-shop installer on Docker Desktop (`deploy/shop/`, release `shop`,
+  `docs/DECISIONS.md` #103). PR from `claude/project-thread-6gpcv9` waits for the fork owner's review.
+- Upstream POS work is still paused at the gate in `docs/DECISIONS.md` #99.
 
-## Next step
+## Next step (fork)
 
-- POS, after the owner lifts the pause: T20 #98 → T21 #109 → T23 #87 → ticket 34 (`docs/tickets/34-windows-store-installer.md`) → #165 USB printer, then the QA blind test. Order and status live in `docs/tickets/README.md`.
-- ERP: issue #23 (recall report) in `SuruchBoss/PaynEat-ERP` is assigned but not claimed. Wait for the owner to say start, then follow that repository's claiming rules.
+1. Security hardening before the shop goes live (separate PR, neutral wording per `SECURITY.md`).
+2. Print receipts from the server to a LAN ESC/POS printer, so the web app on Android tablets can print.
+3. Dark mode, and a daily sales summary (owner to choose: e-mail or in-app at closing).
+4. VAT shops: POS machine number (ภ.พ.06) on abbreviated tax invoices if the owner registers for it.
 
 ## Open questions
 
-None.
+- Fork owner: channel for the daily summary (e-mail or in-app).
+- Fork owner: which 80 mm ESC/POS receipt printer they buy (their TSC TDP-247 is a label printer).
 
 ## Waiting on
 
-- Owner: lift the pause (#99) and say start on ERP #23.
-- Owner: tag `community-baseline-2026-10` at `84e1169` (DECISIONS #102); cloud sessions cannot push tags.
-- Owner: merge #171 (CLAUDE.md waiting and handoff rules; docs only).
-- Owner: decide whether PaynEat-ERP also gets the context economy and waiting sections, and who opens the ERP issue for its handoff file.
+- Fork owner: review and merge the installer PR, then run the one-line installer on the shop PC.
+- Upstream items unchanged: lift the pause (#99), tag `community-baseline-2026-10`, merge #171.

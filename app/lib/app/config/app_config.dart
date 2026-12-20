@@ -20,11 +20,32 @@ class AppConfig {
   /// โดยไม่ต้องมีเซิร์ฟเวอร์ — สลับได้เพราะชั้นบนรู้จักแค่ abstract ของ data source
   static const bool demoMode = bool.fromEnvironment('DEMO_MODE');
 
+  /// ค่าพิเศษของ API_BASE_URL: เว็บเรียก API ที่ origin เดียวกับหน้าเว็บ (nginx.shop.conf ส่งต่อให้)
+  /// ใช้กับชุดติดตั้งร้าน deploy/shop/ — image เดียวใช้ได้ทุกร้าน ไม่ต้อง build ใหม่ตาม IP เครื่อง
+  static const String sameOrigin = 'same-origin';
+
   /// URL ของ backend
   /// - Web / iOS simulator / desktop : localhost
   /// - Android emulator              : 10.0.2.2 (loopback ของเครื่อง host)
-  static String get baseUrl {
-    if (_baseUrlFromEnv.isNotEmpty) return _baseUrlFromEnv;
+  static String get baseUrl =>
+      resolveBaseUrl(_baseUrlFromEnv, isWeb: kIsWeb, webOrigin: Uri.base);
+
+  /// แยกจาก [baseUrl] เพื่อให้เทสต์ได้โดยไม่ต้อง build ด้วย --dart-define
+  @visibleForTesting
+  static String resolveBaseUrl(
+    String fromEnv, {
+    required bool isWeb,
+    required Uri webOrigin,
+  }) {
+    if (fromEnv == sameOrigin) {
+      if (isWeb) return webOrigin.origin;
+      return 'http://localhost:3000';
+    }
+    if (fromEnv.isNotEmpty) return fromEnv;
+    return _platformDefault;
+  }
+
+  static String get _platformDefault {
     if (kIsWeb) return 'http://localhost:3000';
     if (defaultTargetPlatform == TargetPlatform.android) {
       return 'http://10.0.2.2:3000';
