@@ -109,10 +109,13 @@ test('แปลค่าที่แทรกไว้ด้วย — ค่า
   assert.equal(translateMessage('ไม่พบออเดอร์นี้', 'ja'), 'ไม่พบออเดอร์นี้');
 });
 
+// ชื่อผู้ใช้ไม่ซ้ำกันทุกครั้ง — ล็อกอินผิดชื่อเดิมเกิน 5 ครั้งจะถูกจำกัด (429) ก่อนได้ข้อความที่ต้องการตรวจ
+let wrongLoginCount = 0;
 const wrongLogin = (lang) => {
   const req = api().post('/api/v1/auth/login');
   if (lang) req.set('Accept-Language', lang);
-  return req.send({ username: 'cashier', password: 'wrong-password' });
+  wrongLoginCount += 1;
+  return req.send({ username: `nobody-${wrongLoginCount}`, password: 'wrong-password' });
 };
 
 test('HTTP: ข้อความ error ตาม Accept-Language — ไม่ส่งมาหรือภาษาที่ไม่รองรับได้ไทยเหมือนเดิม', async () => {

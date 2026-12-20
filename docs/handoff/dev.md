@@ -12,7 +12,7 @@ _Last updated: 2026-12-20 (fork Max999club/PaynEat)_
 
 ## Next step (fork)
 
-1. Security hardening before the shop goes live (separate PR, neutral wording per `SECURITY.md`).
+1. Hardening from `docs/DECISIONS.md` #104 is in the same PR. Left: per-branch socket rooms, longer minimum password, LAN HTTPS.
 2. Print receipts from the server to a LAN ESC/POS printer, so the web app on Android tablets can print.
 3. Dark mode, and a daily sales summary (owner to choose: e-mail or in-app at closing).
 4. VAT shops: POS machine number (ภ.พ.06) on abbreviated tax invoices if the owner registers for it.

@@ -24,7 +24,7 @@
   <img alt="Node.js" src="https://img.shields.io/badge/Node.js-22-339933?logo=node.js&logoColor=white">
   <img alt="Express" src="https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white">
   <img alt="SQLite" src="https://img.shields.io/badge/SQLite-3-003B57?logo=sqlite&logoColor=white">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-1276%20passing-2F9E44">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-1287%20passing-2F9E44">
   <a href="LICENSE"><img alt="License: Apache 2.0" src="https://img.shields.io/badge/License-Apache%202.0-blue.svg"></a>
 </p>
 
@@ -32,7 +32,7 @@
 a Flutter client (mobile / tablet / web from one codebase, structured with Clean Architecture + GetX) communicating
 with a Node.js REST + WebSocket backend. It covers the complete floor-to-cash workflow — table map, order taking with
 modifiers, live kitchen display, split payments, receipts, and management dashboards — with role-based access
-control and 1276 automated tests.
+control and 1287 automated tests.
 
 > 👤 **Created and maintained by [SuruchBoss](https://github.com/SuruchBoss)** — forks and derivative works are
 > welcome, provided that the [`NOTICE`](NOTICE) file is retained as required by the Apache License 2.0. Contact:
@@ -728,6 +728,10 @@ In demo mode, the login page provides a demo-account chip for every role; **a si
 - **Real-shop install** (Option E) → log in as `admin` / `admin123` → rejected (no demo accounts) · **Settings** has no scale
   or ERP sections and the language choice is Thai/English only · the menu form has no "Sold by weight" switch ·
   paste the install command again → the passwords and data are kept (nothing is regenerated)
+- **Repeated failed sign-ins** (any option with a server) → enter a wrong password 5 times for `manager` → the 6th attempt, even with
+  `manager123`, says "Too many failed sign-in attempts — please wait 15 minutes and try again" while `cashier` still signs in · open the
+  kitchen screen as `kitchen`, then have `admin` deactivate `kitchen` → the kitchen screen shows offline at once and cannot reconnect
+  (see `docs/DECISIONS.md` #104)
 
 - **Backups** (Options A/B/D) → run `npm run db:restore` while the server is still up → the command refuses and says how to stop
   the server (restoring over data in use is not possible) · log in as `cashier` or `waiter` → no Backups card and no warning
@@ -914,7 +918,7 @@ In demo mode, the login page provides a demo-account chip for every role; **a si
 ### 🧪 Running the tests
 
 ```bash
-cd backend && npm test      # 577 cases — including a 17-step end-to-end walkthrough
+cd backend && npm test      # 588 cases — including a 17-step end-to-end walkthrough
 cd app && flutter test      # 639 cases — domain / controller / widget
 cd app && flutter test test_e2e   # 60 cases — the real app talking to the real backend (run npm ci in backend first)
 ```
@@ -1232,6 +1236,9 @@ cd app && flutter test test_e2e   # 60 cases — the real app talking to the rea
   accounts or data, lets tablets in the shop open `http://<shop PC IP>:8080` right away because the web page and the API share one
   address (`API_BASE_URL=same-origin`), and copies backups to the Windows disk with a double-click restore file
   (see [`deploy/shop/SHOP-INSTALL.md`](deploy/shop/SHOP-INSTALL.md), `docs/DECISIONS.md` #103)
+- **Failed sign-in limit** — 5 per device and username (20 per username across all devices) in 15 minutes, then 429 until the
+  window ends. The live connection (socket.io) checks account status and branch access in the database like the REST API, and
+  disconnects a user's devices as soon as the account is deactivated, deleted or changes role (see `docs/DECISIONS.md` #104)
 - **Typical-restaurant mode** (`SIMPLE_SHOP=true` when building the web app) hides the scale, multi-branch, ERP,
   AI assistant and Korean menus and settings (receivables and QR self-order stay) to keep screens simple — only the screens change; the code and API permissions stay
   the same, and a build without the flag shows everything again
@@ -1629,13 +1636,13 @@ All endpoints share the same response format:
 ## 🧪 Testing
 
 ```bash
-cd backend && npm test      # 577 cases
+cd backend && npm test      # 588 cases
 cd app && flutter test      # 639 cases
 cd app && flutter test test_e2e   # 60 cases (run npm ci in backend first)
 node --test scripts/android-version.test.mjs   # 3 cases — the Google Play build's versionCode (not in the badge)
 ```
 
-The badge counts the backend and app tests (577 + 639 + 60). The `android-version.mjs` script tests verify that a `vX.Y.Z` tag always
+The badge counts the backend and app tests (588 + 639 + 60). The `android-version.mjs` script tests verify that a `vX.Y.Z` tag always
 produces a higher `versionCode` and that a malformed or out-of-range tag fails with a reason; the `android-release.yml` workflow runs them
 before every build (see `docs/DECISIONS.md` #75)
 
@@ -1706,7 +1713,7 @@ images from the production Dockerfiles whenever `main` changes (and on every PR 
 and the web app returns 200. Only then are the images uploaded as the `demo` release for Option D. The job ensures that a broken
 Dockerfile cannot go unnoticed (see `docs/DECISIONS.md` #63, #65)
 
-**Backend (577 cases)** — `node:test` + `supertest`, run over real HTTP against an isolated test database.
+**Backend (588 cases)** — `node:test` + `supertest`, run over real HTTP against an isolated test database.
 The central test is `tests/order-flow.test.js`, which covers the entire floor-to-cash path in 17 steps:
 
 > Select a table → open an order with modifiers → verify the total → the table becomes occupied →
@@ -1846,7 +1853,12 @@ confirms that `NODE_ENV=production` refuses to seed accounts with the known demo
 each account's password must first be set explicitly via `SEED_*_PASSWORD` (see `docs/DECISIONS.md` #20).
 `seed-shop-profile.test.js` (3 cases) confirms that `SEED_PROFILE=shop` (the real-shop installer) refuses to create accounts
 without passwords, creates only the accounts, one branch, menu categories and 10 tables with no demo menu, customers, tax ID
-or shift, and can run again without duplicating anything (see `docs/DECISIONS.md` #103).
+or shift, and can run again without duplicating anything (see `docs/DECISIONS.md` #103). `login-throttle.test.js` (4 cases)
+confirms that 5 failed sign-ins per device and username return 429 even with the right password, other accounts are not affected,
+a successful sign-in resets the counter, and upper/lower case count together. `socket-auth.test.js` (4 cases) confirms that the live
+connection checks the account in the database: a token still waiting for branch selection cannot connect, deactivating an account
+disconnects its devices at once, and a role change gives the new role's rooms. `rate-limit.test.js` (3 cases) confirms that the
+request limiter drops expired keys and caps how many keys it keeps (see `docs/DECISIONS.md` #104).
 
 `production-defaults.test.js` (13 cases) checks the production defaults (T19, `docs/DECISIONS.md` #83):
 - with `NODE_ENV=production`, the server refuses to start when `JWT_SECRET` is a sample value from the repository or

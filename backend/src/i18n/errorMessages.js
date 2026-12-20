@@ -44,6 +44,11 @@ export const ERROR_MESSAGES = [
     ko: '요청이 너무 많습니다 — 잠시 후 다시 시도해 주세요',
   },
   {
+    th: 'เข้าสู่ระบบไม่สำเร็จหลายครั้ง กรุณารอ 15 นาทีแล้วลองใหม่',
+    en: 'Too many failed sign-in attempts — please wait 15 minutes and try again',
+    ko: '로그인에 여러 번 실패했습니다 — 15분 후에 다시 시도해 주세요',
+  },
+  {
     th: 'เกิดข้อผิดพลาดภายในระบบ',
     en: 'Something went wrong on the server',
     ko: '서버에서 오류가 발생했습니다',

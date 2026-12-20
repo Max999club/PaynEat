@@ -24,6 +24,8 @@ services:
       BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-60}
       # หน้าเว็บกับ API อยู่ที่อยู่เดียวกัน (nginx ในคอนเทนเนอร์ web ส่งต่อ /api และ /socket.io) จึงไม่ต้องเปิด CORS
       CORS_ORIGIN: http://localhost:8080
+      # API อยู่หลัง nginx ของคอนเทนเนอร์ web หนึ่งชั้น — นับการล็อกอินผิดต่อเครื่องในร้าน ไม่ใช่ต่อ nginx
+      TRUST_PROXY: '1'
       SCALE_DRIVER: 'off'
     # API ไม่เปิดออก Wi-Fi ร้าน — เครื่องอื่นเข้าผ่านพอร์ต 8080 ของ web เท่านั้น พอร์ตนี้ไว้ให้ตัวติดตั้งตรวจสถานะ
     ports:

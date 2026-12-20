@@ -21,7 +21,7 @@
   <img alt="Node.js" src="https://img.shields.io/badge/Node.js-22-339933?logo=node.js&logoColor=white">
   <img alt="Express" src="https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white">
   <img alt="SQLite" src="https://img.shields.io/badge/SQLite-3-003B57?logo=sqlite&logoColor=white">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-1276%20passing-2F9E44">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-1287%20passing-2F9E44">
   <a href="LICENSE"><img alt="License: Apache 2.0" src="https://img.shields.io/badge/License-Apache%202.0-blue.svg"></a>
 </p>
 
@@ -29,7 +29,7 @@
 a Flutter client (mobile / tablet / web from one codebase, structured with Clean Architecture + GetX) communicating
 with a Node.js REST + WebSocket backend. It covers the complete floor-to-cash workflow — table map, order taking with
 modifiers, live kitchen display, split payments, receipts, and management dashboards — with role-based access
-control and 1276 automated tests.
+control and 1287 automated tests.
 
 > 👤 **พัฒนาและดูแลโดย [SuruchBoss](https://github.com/SuruchBoss)** — การ fork หรือนำโปรเจกต์นี้ไปต่อยอดทำได้
 > โดยต้องคงไฟล์ [`NOTICE`](NOTICE) ไว้ตามเงื่อนไขของ Apache License 2.0 · ติดต่อผู้พัฒนาได้ทาง
@@ -680,6 +680,9 @@ tag `vX.Y.Z` (ดู [`docs/store/README.md`](docs/store/README.md)) ขณะ�
 
 - **ชุดร้านจริง** (ทางเลือก E) → เข้าสู่ระบบด้วย `admin` / `admin123` → ถูกปฏิเสธ (ไม่มีบัญชีเดโม) · หน้า **ตั้งค่า** ไม่มีหัวข้อตาชั่งและการเชื่อม ERP
   และตัวเลือกภาษามีแค่ไทย/อังกฤษ · ฟอร์มเมนูไม่มีสวิตช์ "ขายตามน้ำหนัก" · วางคำสั่งติดตั้งซ้ำ → รหัสผ่านและข้อมูลเดิมยังอยู่ (ไม่สุ่มใหม่ทับ)
+- **ล็อกอินผิดซ้ำ** (ทุกทางเลือกที่มีเซิร์ฟเวอร์) → ใส่รหัสผิด 5 ครั้งด้วยชื่อ `manager` → ครั้งที่ 6 แม้ใส่ `manager123` ถูกก็ได้ข้อความ
+  "เข้าสู่ระบบไม่สำเร็จหลายครั้ง กรุณารอ 15 นาทีแล้วลองใหม่" ส่วน `cashier` ยังเข้าได้ตามปกติ · เปิดจอครัวด้วย `kitchen` แล้วให้ `admin`
+  ปิดการใช้งานบัญชี `kitchen` → จอครัวขึ้น "ออฟไลน์" ทันทีและต่อกลับไม่ได้ (ดู `docs/DECISIONS.md` #104)
 
 - **สำรองข้อมูล** (ทางเลือก A/B/D) → รัน `npm run db:restore` ระหว่างเซิร์ฟเวอร์ยังเปิดอยู่ → คำสั่งปฏิเสธพร้อมบอกวิธีหยุดเซิร์ฟเวอร์
   (กู้คืนทับข้อมูลที่กำลังใช้ไม่ได้) · เข้าสู่ระบบเป็น `cashier` หรือ `waiter` → ไม่เห็นการ์ดสำรองข้อมูลและแถบเตือน (API ได้รับ 403) ·
@@ -829,7 +832,7 @@ tag `vX.Y.Z` (ดู [`docs/store/README.md`](docs/store/README.md)) ขณะ�
 ### 🧪 การรันเทสต์
 
 ```bash
-cd backend && npm test      # 577 เคส — รวมเทสต์ที่ไล่เส้นทางทั้งร้าน 17 ขั้น
+cd backend && npm test      # 588 เคส — รวมเทสต์ที่ไล่เส้นทางทั้งร้าน 17 ขั้น
 cd app && flutter test      # 639 เคส — domain / controller / widget
 cd app && flutter test test_e2e   # 60 เคส — แอปจริงคุยกับ backend จริง (ต้อง npm ci ใน backend ก่อน)
 ```
@@ -1088,6 +1091,9 @@ cd app && flutter test test_e2e   # 60 เคส — แอปจริงคุ
 - **ชุดติดตั้งร้านจริงบน Windows** (ทางเลือก E, `deploy/shop/`) — สุ่มรหัสลับ/รหัสผ่านของร้าน ไม่มีบัญชีหรือข้อมูลเดโม แท็บเล็ตในร้านเปิดผ่าน
   `http://<IP เครื่องร้าน>:8080` ได้ทันทีเพราะหน้าเว็บกับ API อยู่ที่อยู่เดียวกัน (`API_BASE_URL=same-origin`) และคัดลอกไฟล์สำรองออกมาบนดิสก์ Windows
   พร้อมไฟล์กู้คืนแบบดับเบิลคลิก (ดู [`deploy/shop/SHOP-INSTALL.md`](deploy/shop/SHOP-INSTALL.md), `docs/DECISIONS.md` #103)
+- **จำกัดการล็อกอินผิด** 5 ครั้งต่อเครื่องและชื่อผู้ใช้ (20 ครั้งต่อชื่อผู้ใช้จากทุกเครื่อง) ใน 15 นาที แล้วตอบ 429 จนครบเวลา
+  การเชื่อมต่อสด (socket.io) ตรวจสถานะบัญชีและสิทธิ์สาขาจากฐานข้อมูลแบบเดียวกับ REST และตัดเครื่องที่ต่ออยู่ทันทีเมื่อบัญชีถูกปิด ลบ
+  หรือเปลี่ยนบทบาท (ดู `docs/DECISIONS.md` #104)
 - **โหมดร้านอาหารทั่วไป** (`SIMPLE_SHOP=true` ตอน build เว็บ) ซ่อนเมนูและหัวข้อตั้งค่าของตาชั่ง หลายสาขา ERP ผู้ช่วย AI และภาษาเกาหลี (ลูกหนี้/ค้างจ่ายและ QR สั่งเองยังอยู่)
   เพื่อให้จอไม่รก — ซ่อนแค่หน้าจอ โค้ดและสิทธิ์ฝั่ง API ยังเหมือนเดิม build ใหม่โดยไม่ใส่ค่านี้ก็กลับมาครบ
 - UI ปรับตามขนาดจอ: มือถือ (แถบล่าง) / แท็บเล็ต (rail) / เว็บ (rail แบบขยาย)
@@ -1460,13 +1466,13 @@ _unsubscribers.add(socket.on(SocketEvents.kitchenTicket, (_) => load()));
 ## 🧪 การทดสอบ
 
 ```bash
-cd backend && npm test      # 577 เคส
+cd backend && npm test      # 588 เคส
 cd app && flutter test      # 639 เคส
 cd app && flutter test test_e2e   # 60 เคส (ต้อง npm ci ใน backend ก่อน)
 node --test scripts/android-version.test.mjs   # 3 เคส — versionCode ของ build Google Play (ไม่นับใน badge)
 ```
 
-badge นับเฉพาะเทสต์ของ backend และแอป (577 + 639 + 60) ส่วนเทสต์ของสคริปต์ `android-version.mjs` ตรวจว่า tag `vX.Y.Z` ให้ค่า `versionCode` ที่เพิ่มขึ้นเสมอ
+badge นับเฉพาะเทสต์ของ backend และแอป (588 + 639 + 60) ส่วนเทสต์ของสคริปต์ `android-version.mjs` ตรวจว่า tag `vX.Y.Z` ให้ค่า `versionCode` ที่เพิ่มขึ้นเสมอ
 และหยุดพร้อมแจ้งเหตุผลเมื่อ tag ผิดรูปแบบหรือเกินช่วง — รันก่อน build ทุกครั้งใน workflow `android-release.yml` (ดู `docs/DECISIONS.md` #75)
 
 **E2E — แอปทำงานร่วมกับ backend จริง (60 เคส)** — `app/test_e2e/` เปิด backend จริง
@@ -1522,7 +1528,7 @@ backend และโหมดสาธิต: ใบกำกับภาษี�
 เพื่อยืนยันว่า API ตอบ `/health`, เข้าสู่ระบบได้, ตาชั่งจำลองทำงานอยู่ และเว็บตอบ 200 — เมื่อผ่านแล้วจึงอัปโหลดเป็น release `demo` ของทางเลือก D
 (job นี้ป้องกันไม่ให้ Dockerfile ที่ build ไม่ผ่านหลุดรอดโดยไม่มีการแจ้งเตือน ดู `docs/DECISIONS.md` #63, #65)
 
-**Backend (577 เคส)** — `node:test` + `supertest` ทดสอบผ่าน HTTP จริงบนฐานข้อมูลที่แยกต่างหาก
+**Backend (588 เคส)** — `node:test` + `supertest` ทดสอบผ่าน HTTP จริงบนฐานข้อมูลที่แยกต่างหาก
 เทสต์หลักคือ `tests/order-flow.test.js` ซึ่งครอบคลุมเส้นทางการทำงานของร้านตั้งแต่ต้นจนจบใน 17 ขั้น:
 
 > เลือกโต๊ะ → เปิดออเดอร์พร้อมตัวเลือกเสริม → ตรวจว่ายอดคำนวณถูกต้อง → โต๊ะเปลี่ยนเป็นไม่ว่าง →
@@ -1636,7 +1642,11 @@ script/style) — `seed-production-safety.test.js` (2 เคส) ยืนยั
 ปฏิเสธการ seed บัญชีด้วยรหัสผ่านเดโมที่เปิดเผยอยู่แล้ว (`admin123` ฯลฯ) ต้องตั้ง `SEED_*_PASSWORD` เองก่อน
 เสมอ (ดู `docs/DECISIONS.md` #20) — `seed-shop-profile.test.js` (3 เคส) ยืนยันว่า `SEED_PROFILE=shop` (ชุดติดตั้งร้านจริง)
 ไม่ยอมสร้างบัญชีถ้ายังไม่ได้ตั้งรหัสผ่าน สร้างแค่บัญชี สาขาเดียว หมวดเมนู และโต๊ะ 10 ตัว โดยไม่มีเมนู ลูกค้า เลขผู้เสียภาษี หรือกะของเดโม
-และรันซ้ำได้โดยไม่สร้างข้อมูลซ้ำ (ดู `docs/DECISIONS.md` #103)
+และรันซ้ำได้โดยไม่สร้างข้อมูลซ้ำ (ดู `docs/DECISIONS.md` #103) — `login-throttle.test.js` (4 เคส) ยืนยันว่าล็อกอินผิด 5 ครั้ง
+ต่อเครื่องและชื่อผู้ใช้แล้วได้ 429 แม้รหัสถูก บัญชีอื่นไม่โดนด้วย ล็อกอินถูกแล้วล้างตัวนับ และตัวพิมพ์ใหญ่เล็กนับรวมกัน — `socket-auth.test.js`
+(4 เคส) ยืนยันว่าการเชื่อมต่อสดตรวจบัญชีจากฐานข้อมูล: token ที่ยังไม่เลือกสาขาต่อไม่ได้ ปิดบัญชีแล้วเครื่องที่ต่ออยู่ถูกตัดทันที
+และเปลี่ยนบทบาทแล้วได้ห้องตามบทบาทใหม่ — `rate-limit.test.js` (3 เคส) ยืนยันว่าตัวจำกัดจำนวนคำขอล้างคีย์ที่หมดเวลาและมีเพดานจำนวนคีย์
+(ดู `docs/DECISIONS.md` #104)
 
 `production-defaults.test.js` (13 เคส) ตรวจค่าเริ่มต้นสำหรับ production (T19, `docs/DECISIONS.md` #83):
 - `NODE_ENV=production` ไม่ยอมเริ่มเมื่อ `JWT_SECRET` เป็นค่าตัวอย่างใน repository หรือสั้นกว่า 32 ตัวอักษร แต่เริ่มได้เมื่อเป็นค่าสุ่มยาวพอ

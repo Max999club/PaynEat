@@ -8,6 +8,7 @@ import { auditLogService } from '../audit-logs/audit-log.service.js';
 import { branchRepository } from '../branches/branch.repository.js';
 import { userRepository } from './user.repository.js';
 import { toUserDto } from './user.mapper.js';
+import { disconnectUser } from '../../realtime/socket.js';
 
 // ผู้จัดการจัดการได้เฉพาะพนักงานเสิร์ฟ ครัว และแคชเชียร์ ที่มีสิทธิ์ในสาขาเดียวกับตัวเองอย่างน้อยหนึ่งสาขา
 // บัญชีผู้จัดการและแอดมิน (รวมบัญชีตัวเอง) เป็นของแอดมินเท่านั้น (T22 #86, docs/DECISIONS.md #77 D9, #92)
@@ -120,7 +121,15 @@ export const userService = {
       }
       return updated;
     });
-    return toUserDto(run());
+    const result = toUserDto(run());
+    // เครื่องที่ต่อสดอยู่ต้องต่อใหม่และผ่านการตรวจด้วยสถานะใหม่ (ปิดบัญชี/เปลี่ยนบทบาท)
+    if (
+      payload.isActive === false ||
+      (payload.role !== undefined && payload.role !== target.role)
+    ) {
+      disconnectUser(target.id);
+    }
+    return result;
   },
 
   resetPassword(id, password, actingUser) {
@@ -175,6 +184,7 @@ export const userService = {
       }
       throw error;
     }
+    disconnectUser(target.id);
   },
 };
 
