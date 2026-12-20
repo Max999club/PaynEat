@@ -39,10 +39,15 @@ class _RecordingSettingsRepository implements SettingsRepository {
     double? lateFeeAnnualRatePercent,
     int? lateFeeGraceDays,
     String? timeZone,
+    String? dailySummaryEmail,
+    String? dailySummaryTime,
   }) async {
     timeZones.add(timeZone);
     return Result.success(stored);
   }
+
+  @override
+  Future<Result<String>> sendDailySummary() async => Result.success('');
 }
 
 void main() {

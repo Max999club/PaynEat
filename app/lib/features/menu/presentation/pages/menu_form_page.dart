@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../../app/config/feature_flags.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
@@ -122,7 +123,7 @@ class _MenuFormPageState extends State<MenuFormPage> {
   Future<ImageSource?> _askImageSource() => Get.bottomSheet<ImageSource>(
     SafeArea(
       child: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         ),
@@ -416,40 +417,46 @@ class _MenuFormPageState extends State<MenuFormPage> {
                       labelText: 'menu_form_description_label'.tr,
                     ),
                   ),
-                  const SizedBox(height: 6),
-                  SwitchListTile(
-                    key: const ValueKey('menu-form-sold-by-weight'),
-                    value: _soldByWeight,
-                    onChanged: (value) => setState(() => _soldByWeight = value),
-                    title: Text('menu_form_sold_by_weight_label'.tr),
-                    subtitle: Text('menu_form_sold_by_weight_subtitle'.tr),
-                    contentPadding: EdgeInsets.zero,
-                  ),
-                  // จอแคบ (มือถือ) เรียงบาร์โค้ด/PLU ลงมาทีละช่อง — วางคู่กันแล้วป้ายและคำอธิบาย
-                  // ถูกตัดเป็น "Barcode (..." / "Scan or type the ..." ทุกภาษา
-                  LayoutBuilder(
-                    builder: (context, constraints) {
-                      final barcode = _barcodeField();
-                      if (!_soldByWeight) return barcode;
-                      if (constraints.maxWidth < 560) {
-                        return Column(
+                  // ร้านอาหารทั่วไป (SIMPLE_SHOP) ไม่มีตาชั่ง — ซ่อนขายตามน้ำหนัก/บาร์โค้ด ยกเว้นเมนูที่ตั้งไว้แล้ว
+                  if (FeatureFlags.scale ||
+                      _soldByWeight ||
+                      _barcodeController.text.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    SwitchListTile(
+                      key: const ValueKey('menu-form-sold-by-weight'),
+                      value: _soldByWeight,
+                      onChanged: (value) =>
+                          setState(() => _soldByWeight = value),
+                      title: Text('menu_form_sold_by_weight_label'.tr),
+                      subtitle: Text('menu_form_sold_by_weight_subtitle'.tr),
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                    // จอแคบ (มือถือ) เรียงบาร์โค้ด/PLU ลงมาทีละช่อง — วางคู่กันแล้วป้ายและคำอธิบาย
+                    // ถูกตัดเป็น "Barcode (..." / "Scan or type the ..." ทุกภาษา
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final barcode = _barcodeField();
+                        if (!_soldByWeight) return barcode;
+                        if (constraints.maxWidth < 560) {
+                          return Column(
+                            children: [
+                              barcode,
+                              const SizedBox(height: 14),
+                              _pluField(),
+                            ],
+                          );
+                        }
+                        return Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            barcode,
-                            const SizedBox(height: 14),
-                            _pluField(),
+                            Expanded(child: barcode),
+                            const SizedBox(width: 12),
+                            Expanded(child: _pluField()),
                           ],
                         );
-                      }
-                      return Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(child: barcode),
-                          const SizedBox(width: 12),
-                          Expanded(child: _pluField()),
-                        ],
-                      );
-                    },
-                  ),
+                      },
+                    ),
+                  ],
                   const SizedBox(height: 6),
                   SwitchListTile(
                     value: _isAvailable,
@@ -562,7 +569,7 @@ class _MenuFormPageState extends State<MenuFormPage> {
               () => FilledButton(
                 onPressed: _controller.isSaving.value ? null : _submit,
                 child: _controller.isSaving.value
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 18,
                         height: 18,
                         child: CircularProgressIndicator(

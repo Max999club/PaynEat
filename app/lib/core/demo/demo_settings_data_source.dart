@@ -29,6 +29,8 @@ class DemoSettingsDataSource implements SettingsRemoteDataSource {
     lateFeeGraceDays: (json['lateFeeGraceDays'] as num?)?.toInt() ?? 0,
     timeZone: json['timeZone'] as String? ?? StoreSettings.defaultTimeZone,
     emailEnabled: json['emailEnabled'] as bool? ?? false,
+    dailySummaryEmail: json['dailySummaryEmail'] as String? ?? '',
+    dailySummaryTime: json['dailySummaryTime'] as String? ?? '23:00',
   );
 
   @override
@@ -38,4 +40,17 @@ class DemoSettingsDataSource implements SettingsRemoteDataSource {
   Future<StoreSettings> update(Map<String, dynamic> changes) => _delayed(
     () => _map(_store.updateSettings(changes, actorId: _auth.currentUserId)),
   );
+
+  /// โหมดสาธิตจำลองการส่ง (เหมือนส่งเอกสารทางอีเมล ticket 23) — ไม่มีอีเมลออกไปจริง
+  @override
+  Future<String> sendDailySummary() => _delayed(() {
+    final to = (_store.settings['dailySummaryEmail'] as String? ?? '').trim();
+    if (to.isEmpty) {
+      throw ApiException(
+        message: 'settings_daily_summary_no_email'.tr,
+        statusCode: 400,
+      );
+    }
+    return to;
+  });
 }

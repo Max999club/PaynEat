@@ -22,5 +22,10 @@ abstract class SettingsRepository {
     double? lateFeeAnnualRatePercent,
     int? lateFeeGraceDays,
     String? timeZone,
+    String? dailySummaryEmail,
+    String? dailySummaryTime,
   });
+
+  /// ส่งสรุปยอดของวันนี้ไปที่อีเมลที่ตั้งไว้ทันที (ปุ่ม "ส่งทดสอบ") — คืนอีเมลผู้รับ
+  Future<Result<String>> sendDailySummary();
 }

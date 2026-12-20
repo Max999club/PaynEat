@@ -21,6 +21,8 @@ class StoreSettings {
     this.lateFeeGraceDays = 0,
     this.timeZone = defaultTimeZone,
     this.emailEnabled = false,
+    this.dailySummaryEmail = '',
+    this.dailySummaryTime = '23:00',
   });
 
   /// เขตเวลาเริ่มต้นของร้าน — ตรงกับ backend (`core/storeTime.js`)
@@ -70,6 +72,11 @@ class StoreSettings {
   /// เซิร์ฟเวอร์ตั้งค่า SMTP ไว้แล้ว ส่งเอกสารทางอีเมลได้ (อ่านอย่างเดียว — ตั้งที่ .env ของเซิร์ฟเวอร์)
   /// ดู docs/tickets/23-document-pdf-email.md
   final bool emailEnabled;
+
+  /// สรุปยอดประจำวันทางอีเมล (docs/DECISIONS.md #105) — อีเมลผู้รับคั่นด้วย , (ว่าง = ไม่ส่ง)
+  /// และเวลาส่ง HH:MM ตามเวลาร้าน
+  final String dailySummaryEmail;
+  final String dailySummaryTime;
 
   double get vatPercent => vatRate * 100;
   double get serviceChargePercent => serviceChargeRate * 100;

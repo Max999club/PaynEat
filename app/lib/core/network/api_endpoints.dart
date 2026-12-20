@@ -97,6 +97,7 @@ class ApiEndpoints {
 
   // Settings
   static const String settings = '/settings';
+  static const String settingsDailySummarySend = '/settings/daily-summary/send';
 
   // Shifts
   static const String shifts = '/shifts';

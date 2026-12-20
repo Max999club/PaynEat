@@ -16,6 +16,9 @@ import apiRoutes from './routes.js';
 
 export const createApp = () => {
   const app = express();
+  // หลัง reverse proxy (เช่น nginx ของชุดติดตั้งร้าน deploy/shop/) ต้องตั้ง TRUST_PROXY ให้ req.ip เป็น IP ของเครื่องลูกข่าย
+  // ไม่ใช่ของ proxy — ตัวจำกัดการล็อกอินผิด/สั่งเองนับต่อเครื่องจาก req.ip ไม่ตั้ง = ไม่เชื่อ X-Forwarded-For
+  if (env.trustProxy !== undefined) app.set('trust proxy', env.trustProxy);
 
   // ตัวแรกสุด: ทุกคำขอ (รวมที่ถูก cors/helmet/body parser ปฏิเสธ) ได้ x-request-id และบรรทัด
   // http.request.completed ตามสัญญา telemetry — แทน log แบบข้อความเดิม (ticket 24)

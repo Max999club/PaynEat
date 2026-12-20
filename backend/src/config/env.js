@@ -70,6 +70,10 @@ export const env = {
   },
   // ไม่ตั้งค่า หรือมี '*' = wildcard เป็น string ตรง ๆ (array ['*'] ไม่ match origin ไหนเลย — ดู cors.js)
   corsOrigin: parseCorsOrigin(process.env.CORS_ORIGIN),
+  // ค่า "trust proxy" ของ Express: ตัวเลข = จำนวน proxy ที่อยู่หน้าเซิร์ฟเวอร์ (ชุดติดตั้งร้านใช้ 1 = nginx)
+  trustProxy: /^\d+$/.test(process.env.TRUST_PROXY ?? '')
+    ? Number(process.env.TRUST_PROXY)
+    : process.env.TRUST_PROXY || undefined,
   // ค่าเริ่มต้นของร้าน ใช้ตอนคำนวณบิล (ปรับได้ที่ตาราง settings)
   store: {
     name: process.env.STORE_NAME ?? 'PaynEat Restaurant',

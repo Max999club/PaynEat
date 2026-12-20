@@ -3,6 +3,8 @@
 
 import 'package:flutter/material.dart';
 
+import '../../../../app/theme/app_colors.dart';
+
 /// ภาพแทนของเมนูที่ยังไม่ได้ใส่รูป
 ///
 /// ของเดิมเอา "อักษรตัวแรก" ของชื่อเมนูมาแปะตัวใหญ่บนพื้นไล่สี ซึ่งใช้ได้เฉพาะ
@@ -46,7 +48,11 @@ class MenuPlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (bg, fg) = _tone;
+    final (light, fg) = _tone;
+    // โหมดมืด: พื้นเป็นสีหมึกจาง ๆ บนพื้นการ์ดมืด แทนพื้นพาสเทลสว่างที่แสบตา
+    final bg = AppColors.dark
+        ? Color.alphaBlend(fg.withValues(alpha: 0.22), AppColors.surface)
+        : light;
     return ColoredBox(
       color: bg,
       child: Center(

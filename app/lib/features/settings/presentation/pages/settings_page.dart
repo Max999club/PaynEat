@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 import '../../../../app/config/app_config.dart';
+import '../../../../app/config/feature_flags.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/localization/locale_service.dart';
@@ -21,6 +22,25 @@ import '../widgets/time_zone_field.dart';
 /// ตั้งค่าร้าน (admin/manager)
 class SettingsPage extends GetView<SettingsController> {
   const SettingsPage({super.key});
+
+  Future<void> _pickSummaryTime(BuildContext context) async {
+    final parts = controller.dailySummaryTime.value.split(':');
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(
+        hour: int.tryParse(parts.first) ?? 23,
+        minute: int.tryParse(parts.last) ?? 0,
+      ),
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
+        child: child!,
+      ),
+    );
+    if (picked == null) return;
+    String two(int value) => value.toString().padLeft(2, '0');
+    controller.dailySummaryTime.value =
+        '${two(picked.hour)}:${two(picked.minute)}';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -148,68 +168,71 @@ class SettingsPage extends GetView<SettingsController> {
                       hintText: 'settings_promptpay_id_hint'.tr,
                     ),
                   ),
-                  const SizedBox(height: 24),
-                  // ตาชั่งพิมพ์ฉลาก — รูปแบบต้องตรงกับที่ตั้งไว้ในตาชั่ง แอปจึงแยก PLU กับ
-                  // น้ำหนักจากบาร์โค้ดได้ถูก (ดู docs/tickets/19-barcode-scale.md)
-                  SectionHeader(
-                    title: 'settings_scale_title'.tr,
-                    subtitle: 'settings_scale_subtitle'.tr,
-                  ),
-                  const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          controller: controller.scaleLabelPrefixController,
-                          keyboardType: TextInputType.number,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly,
-                            LengthLimitingTextInputFormatter(3),
-                          ],
-                          decoration: InputDecoration(
-                            labelText: 'settings_scale_prefix_label'.tr,
-                            hintText: '20',
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Obx(
-                          () => DropdownButtonFormField<int>(
-                            initialValue: controller.scaleLabelPluDigits.value,
+                  if (FeatureFlags.scale) ...[
+                    const SizedBox(height: 24),
+                    // ตาชั่งพิมพ์ฉลาก — รูปแบบต้องตรงกับที่ตั้งไว้ในตาชั่ง แอปจึงแยก PLU กับ
+                    // น้ำหนักจากบาร์โค้ดได้ถูก (ดู docs/tickets/19-barcode-scale.md)
+                    SectionHeader(
+                      title: 'settings_scale_title'.tr,
+                      subtitle: 'settings_scale_subtitle'.tr,
+                    ),
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: controller.scaleLabelPrefixController,
+                            keyboardType: TextInputType.number,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                              LengthLimitingTextInputFormatter(3),
+                            ],
                             decoration: InputDecoration(
-                              labelText: 'settings_scale_plu_digits_label'.tr,
+                              labelText: 'settings_scale_prefix_label'.tr,
+                              hintText: '20',
                             ),
-                            items: const [4, 5, 6]
-                                .map(
-                                  (digits) => DropdownMenuItem(
-                                    value: digits,
-                                    child: Text('$digits'),
-                                  ),
-                                )
-                                .toList(growable: false),
-                            onChanged: (value) {
-                              if (value != null) {
-                                controller.scaleLabelPluDigits.value = value;
-                              }
-                            },
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Obx(
-                    () => Text(
-                      'settings_scale_example'.trParams({
-                        'plu': '${controller.scaleLabelPluDigits.value}',
-                      }),
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: AppColors.textSecondary,
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Obx(
+                            () => DropdownButtonFormField<int>(
+                              initialValue:
+                                  controller.scaleLabelPluDigits.value,
+                              decoration: InputDecoration(
+                                labelText: 'settings_scale_plu_digits_label'.tr,
+                              ),
+                              items: const [4, 5, 6]
+                                  .map(
+                                    (digits) => DropdownMenuItem(
+                                      value: digits,
+                                      child: Text('$digits'),
+                                    ),
+                                  )
+                                  .toList(growable: false),
+                              onChanged: (value) {
+                                if (value != null) {
+                                  controller.scaleLabelPluDigits.value = value;
+                                }
+                              },
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Obx(
+                      () => Text(
+                        'settings_scale_example'.trParams({
+                          'plu': '${controller.scaleLabelPluDigits.value}',
+                        }),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textSecondary,
+                        ),
                       ),
                     ),
-                  ),
+                  ],
                   const SizedBox(height: 24),
                   // ลูกหนี้ขายเชื่อ: ดอกเบี้ยผิดนัด + สถานะการส่งอีเมล (tickets 21, 23)
                   SectionHeader(
@@ -267,6 +290,55 @@ class SettingsPage extends GetView<SettingsController> {
                     ),
                   ),
                   const SizedBox(height: 24),
+                  // สรุปยอดประจำวันทางอีเมล (DECISIONS #105) — ว่าง = ไม่ส่ง
+                  SectionHeader(
+                    title: 'settings_daily_summary_title'.tr,
+                    subtitle: 'settings_daily_summary_subtitle'.tr,
+                  ),
+                  const SizedBox(height: 16),
+                  TextField(
+                    key: const ValueKey('settings-daily-summary-email'),
+                    controller: controller.dailySummaryEmailController,
+                    keyboardType: TextInputType.emailAddress,
+                    decoration: InputDecoration(
+                      labelText: 'settings_daily_summary_email_label'.tr,
+                      hintText: 'owner@gmail.com',
+                      helperText: 'settings_daily_summary_email_helper'.tr,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Obx(
+                        () => OutlinedButton.icon(
+                          key: const ValueKey('settings-daily-summary-time'),
+                          icon: const Icon(Icons.schedule),
+                          label: Text(
+                            'settings_daily_summary_time_label'.trParams({
+                              'time': controller.dailySummaryTime.value,
+                            }),
+                          ),
+                          onPressed: () => _pickSummaryTime(context),
+                        ),
+                      ),
+                      Obx(
+                        () => TextButton.icon(
+                          key: const ValueKey('settings-daily-summary-send'),
+                          icon: const Icon(Icons.send_outlined),
+                          label: Text('settings_daily_summary_send_button'.tr),
+                          onPressed:
+                              controller.isSendingSummary.value ||
+                                  !controller.settings.value.emailEnabled
+                              ? null
+                              : controller.sendDailySummaryNow,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
                   SectionHeader(
                     title: 'settings_loyalty_title'.tr,
                     subtitle: 'settings_loyalty_subtitle'.tr,
@@ -309,7 +381,7 @@ class SettingsPage extends GetView<SettingsController> {
                           ? null
                           : controller.save,
                       child: controller.isSaving.value
-                          ? const SizedBox(
+                          ? SizedBox(
                               width: 18,
                               height: 18,
                               child: CircularProgressIndicator(
@@ -327,11 +399,13 @@ class SettingsPage extends GetView<SettingsController> {
           // การเชื่อมต่อ (เซิร์ฟเวอร์ร้าน + PaynEat ERP) — admin เท่านั้น (ticket 25)
           if (Get.find<SessionService>().currentUser?.role ==
               UserRole.admin) ...[
-            const SizedBox(height: 12),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 620),
-              child: const ErpConnectionCard(),
-            ),
+            if (FeatureFlags.erp) ...[
+              const SizedBox(height: 12),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 620),
+                child: const ErpConnectionCard(),
+              ),
+            ],
             // สำรองข้อมูล — admin เท่านั้น (ticket 33)
             const SizedBox(height: 12),
             ConstrainedBox(
@@ -412,10 +486,11 @@ class _LanguageCardState extends State<_LanguageCard> {
                 value: 'en',
                 label: Text('settings_language_en'.tr),
               ),
-              ButtonSegment(
-                value: 'ko',
-                label: Text('settings_language_ko'.tr),
-              ),
+              if (FeatureFlags.korean || LocaleService.isKorean)
+                ButtonSegment(
+                  value: 'ko',
+                  label: Text('settings_language_ko'.tr),
+                ),
             ],
             selected: {LocaleService.languageCode},
             showSelectedIcon: false,
@@ -528,7 +603,7 @@ class _PrinterSettingsCard extends GetView<PrinterSettingsController> {
                         ? null
                         : controller.save,
                     child: controller.isSaving.value
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 18,
                             height: 18,
                             child: CircularProgressIndicator(

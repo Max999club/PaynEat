@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../app/config/feature_flags.dart';
 import '../localization/locale_service.dart';
 
 /// ปุ่มสลับภาษาขนาดเล็ก (ลูกโลก + ภาษาปัจจุบัน) สำหรับหน้าที่ยังไม่ได้ล็อกอิน
@@ -30,21 +31,23 @@ class LanguageMenuButton extends StatelessWidget {
       onSelected: (code) => LocaleService.change(LocaleService.localeOf(code)),
       itemBuilder: (context) => [
         for (final entry in _labels.entries)
-          PopupMenuItem(
-            value: entry.key,
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 24,
-                  child: entry.key == current
-                      ? const Icon(Icons.check_rounded, size: 18)
-                      : null,
-                ),
-                const SizedBox(width: 8),
-                Text(entry.value),
-              ],
+          // ร้านอาหารทั่วไป (SIMPLE_SHOP) ไม่มีภาษาเกาหลี เว้นแต่เครื่องนี้ตั้งไว้แล้ว
+          if (entry.key != 'ko' || FeatureFlags.korean || current == 'ko')
+            PopupMenuItem(
+              value: entry.key,
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 24,
+                    child: entry.key == current
+                        ? const Icon(Icons.check_rounded, size: 18)
+                        : null,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(entry.value),
+                ],
+              ),
             ),
-          ),
       ],
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),

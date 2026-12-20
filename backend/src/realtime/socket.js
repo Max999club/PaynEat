@@ -3,7 +3,7 @@
 
 import { Server } from 'socket.io';
 import { env } from '../config/env.js';
-import { verifyToken } from '../middlewares/auth.js';
+import { resolveSession, verifyToken } from '../middlewares/auth.js';
 
 export const EVENTS = {
   ORDER_CREATED: 'order:created',
@@ -48,16 +48,23 @@ export const initSocket = (httpServer) => {
     cors: { origin: env.corsOrigin, credentials: true },
   });
 
-  // ใช้ JWT ตัวเดียวกับ REST API — ส่งมาที่ handshake.auth.token
+  // ใช้ JWT ตัวเดียวกับ REST API — ส่งมาที่ handshake.auth.token และตรวจสถานะบัญชีกับสิทธิ์สาขาจาก
+  // ฐานข้อมูลแบบเดียวกับ authenticate (role/ชื่อมาจากฐานข้อมูล ไม่ใช่จาก token)
   io.use((socket, next) => {
     const token = socket.handshake.auth?.token ?? socket.handshake.query?.token;
     if (!token) return next(new Error('ไม่พบ access token'));
+    let payload;
     try {
-      const payload = verifyToken(token);
-      socket.data.user = { id: payload.sub, role: payload.role, name: payload.name };
-      return next();
+      payload = verifyToken(token);
     } catch {
       return next(new Error('Token ไม่ถูกต้องหรือหมดอายุ'));
+    }
+    try {
+      const { user, branchId } = resolveSession(payload);
+      socket.data.user = { id: user.id, role: user.role, name: user.name, branchId };
+      return next();
+    } catch (error) {
+      return next(new Error(error.message));
     }
   });
 
@@ -89,6 +96,17 @@ export const emit = (event, payload, rooms) => {
 };
 
 export const getIo = () => io;
+
+/**
+ * ตัดการเชื่อมต่อสดทุกเครื่องของผู้ใช้คนหนึ่ง — เรียกเมื่อบัญชีถูกปิด ลบ หรือเปลี่ยนบทบาท เพื่อไม่ให้
+ * เครื่องที่ต่ออยู่รับข้อมูลต่อด้วยสิทธิ์เดิม (แอปต่อใหม่เองและผ่านการตรวจใน io.use อีกรอบ)
+ */
+export const disconnectUser = (userId) => {
+  if (!io) return;
+  for (const socket of io.of('/').sockets.values()) {
+    if (Number(socket.data.user?.id) === Number(userId)) socket.disconnect(true);
+  }
+};
 
 export const closeSocket = () => {
   if (io) {

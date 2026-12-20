@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../../app/config/app_config.dart';
+import '../../../../app/config/feature_flags.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/localization/locale_service.dart';
@@ -136,7 +137,7 @@ class ProfilePage extends GetView<AuthController> {
           ],
           // โหมดสาธิตมีสาขาเดียวเท่านั้น (ดู docs/DECISIONS.md #36) สลับไปมาไม่มีความหมาย
           // จึงซ่อนการ์ดนี้เมื่อ demoMode เหมือนกับการ์ดเชื่อมต่อด้านบน
-          if (!AppConfig.demoMode) ...[
+          if (!AppConfig.demoMode && FeatureFlags.multiBranch) ...[
             const SizedBox(height: 12),
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 560),
@@ -205,10 +206,11 @@ class _LanguageCardState extends State<_LanguageCard> {
                 value: 'en',
                 label: Text('settings_language_en'.tr),
               ),
-              ButtonSegment(
-                value: 'ko',
-                label: Text('settings_language_ko'.tr),
-              ),
+              if (FeatureFlags.korean || LocaleService.isKorean)
+                ButtonSegment(
+                  value: 'ko',
+                  label: Text('settings_language_ko'.tr),
+                ),
             ],
             selected: {LocaleService.languageCode},
             showSelectedIcon: false,
@@ -261,6 +263,32 @@ class _ContrastCardState extends State<_ContrastCard> {
             selected: {isHigh},
             onSelectionChanged: (selection) async {
               await ContrastService.change(selection.first);
+              if (mounted) setState(() {});
+            },
+          ),
+          const SizedBox(height: 20),
+          SectionHeader(
+            title: 'settings_dark_title'.tr,
+            subtitle: 'settings_dark_subtitle'.tr,
+          ),
+          const SizedBox(height: 12),
+          SegmentedButton<bool>(
+            key: const ValueKey('dark-mode-toggle'),
+            segments: [
+              ButtonSegment(
+                value: false,
+                icon: const Icon(Icons.light_mode_outlined),
+                label: Text('settings_dark_off'.tr),
+              ),
+              ButtonSegment(
+                value: true,
+                icon: const Icon(Icons.dark_mode_outlined),
+                label: Text('settings_dark_on'.tr),
+              ),
+            ],
+            selected: {ContrastService.isDark},
+            onSelectionChanged: (selection) async {
+              await ContrastService.changeDark(selection.first);
               if (mounted) setState(() {});
             },
           ),

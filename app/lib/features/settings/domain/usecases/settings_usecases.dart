@@ -15,6 +15,16 @@ class GetSettingsUseCase implements NoParamsUseCase<StoreSettings> {
   Future<Result<StoreSettings>> call() => _repository.get();
 }
 
+/// ส่งสรุปยอดของวันนี้ไปที่อีเมลที่ตั้งไว้ทันที (DECISIONS #105) — คืนอีเมลผู้รับ
+class SendDailySummaryUseCase implements NoParamsUseCase<String> {
+  const SendDailySummaryUseCase(this._repository);
+
+  final SettingsRepository _repository;
+
+  @override
+  Future<Result<String>> call() => _repository.sendDailySummary();
+}
+
 class UpdateSettingsParams {
   const UpdateSettingsParams({
     this.storeName,
@@ -32,6 +42,8 @@ class UpdateSettingsParams {
     this.lateFeeAnnualRatePercent,
     this.lateFeeGraceDays,
     this.timeZone,
+    this.dailySummaryEmail,
+    this.dailySummaryTime,
   });
 
   final String? storeName;
@@ -49,6 +61,8 @@ class UpdateSettingsParams {
   final double? lateFeeAnnualRatePercent;
   final int? lateFeeGraceDays;
   final String? timeZone;
+  final String? dailySummaryEmail;
+  final String? dailySummaryTime;
 }
 
 class UpdateSettingsUseCase
@@ -75,5 +89,7 @@ class UpdateSettingsUseCase
         lateFeeAnnualRatePercent: params.lateFeeAnnualRatePercent,
         lateFeeGraceDays: params.lateFeeGraceDays,
         timeZone: params.timeZone,
+        dailySummaryEmail: params.dailySummaryEmail,
+        dailySummaryTime: params.dailySummaryTime,
       );
 }

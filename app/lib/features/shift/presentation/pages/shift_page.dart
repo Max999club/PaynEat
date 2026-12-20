@@ -87,7 +87,7 @@ class _OpenShiftForm extends GetView<ShiftController> {
                   ? null
                   : controller.submitOpen,
               icon: controller.isSubmitting.value
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 18,
                       height: 18,
                       child: CircularProgressIndicator(
@@ -187,7 +187,7 @@ class _OpenShiftCard extends GetView<ShiftController> {
                   ? null
                   : controller.submitClose,
               icon: controller.isSubmitting.value
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 18,
                       height: 18,
                       child: CircularProgressIndicator(

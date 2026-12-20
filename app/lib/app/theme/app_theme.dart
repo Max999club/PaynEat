@@ -37,8 +37,10 @@ class AppTheme {
   static const double radiusXl = 24;
 
   static ThemeData get light {
+    final brightness = AppColors.dark ? Brightness.dark : Brightness.light;
     final colorScheme = ColorScheme.fromSeed(
       seedColor: AppColors.primary,
+      brightness: brightness,
       primary: AppColors.primary,
       secondary: AppColors.secondary,
       surface: AppColors.surface,
@@ -52,6 +54,7 @@ class AppTheme {
     // ทำให้หน้าตาไม่ตรงกันระหว่าง Android / iOS / Web จึงต้อง copyWith จากของเดิมเสมอ
     final base = ThemeData(
       useMaterial3: true,
+      brightness: brightness,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: AppColors.background,
       splashFactory: InkSparkle.splashFactory,
@@ -72,7 +75,9 @@ class AppTheme {
         elevation: 0,
         centerTitle: false,
         scrolledUnderElevation: 0.5,
-        systemOverlayStyle: SystemUiOverlayStyle.dark,
+        systemOverlayStyle: AppColors.dark
+            ? SystemUiOverlayStyle.light
+            : SystemUiOverlayStyle.dark,
         titleTextStyle: text.titleMedium?.copyWith(fontSize: 18),
       ),
       cardTheme: CardThemeData(

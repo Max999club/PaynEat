@@ -475,6 +475,10 @@ void bindUseCases() {
     () => UpdateSettingsUseCase(Get.find<SettingsRepository>()),
     fenix: true,
   );
+  Get.lazyPut(
+    () => SendDailySummaryUseCase(Get.find<SettingsRepository>()),
+    fenix: true,
+  );
 
   // promotion
   Get.lazyPut(

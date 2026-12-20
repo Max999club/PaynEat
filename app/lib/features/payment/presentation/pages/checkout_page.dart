@@ -482,7 +482,7 @@ class _PaymentForm extends GetView<CheckoutController> {
                   ? controller.submit
                   : null,
               icon: controller.isPaying.value
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 18,
                       height: 18,
                       child: CircularProgressIndicator(

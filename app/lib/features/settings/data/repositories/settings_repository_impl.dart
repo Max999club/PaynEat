@@ -32,6 +32,8 @@ class SettingsRepositoryImpl implements SettingsRepository {
     double? lateFeeAnnualRatePercent,
     int? lateFeeGraceDays,
     String? timeZone,
+    String? dailySummaryEmail,
+    String? dailySummaryTime,
   }) => guard(
     () => _remote.update({
       'storeName': ?storeName,
@@ -49,6 +51,12 @@ class SettingsRepositoryImpl implements SettingsRepository {
       'lateFeeAnnualRatePercent': ?lateFeeAnnualRatePercent,
       'lateFeeGraceDays': ?lateFeeGraceDays,
       'timeZone': ?timeZone,
+      'dailySummaryEmail': ?dailySummaryEmail,
+      'dailySummaryTime': ?dailySummaryTime,
     }),
   );
+
+  @override
+  Future<Result<String>> sendDailySummary() =>
+      guard(() => _remote.sendDailySummary());
 }

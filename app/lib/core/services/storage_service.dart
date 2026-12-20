@@ -106,4 +106,9 @@ class StorageService {
 
   Future<void> saveContrast(String value) =>
       _write(StorageKeys.contrast, value);
+
+  String? get darkMode => _read(StorageKeys.darkMode);
+
+  Future<void> saveDarkMode(String value) =>
+      _write(StorageKeys.darkMode, value);
 }

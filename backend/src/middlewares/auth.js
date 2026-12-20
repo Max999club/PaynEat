@@ -45,6 +45,22 @@ const findActiveUserOrThrow = (userId) => {
   return user;
 };
 
+/**
+ * สถานะปัจจุบันของผู้ถือ token จากฐานข้อมูล — ใช้ร่วมกันทั้ง REST (authenticate) และ socket.io
+ * โยน ApiError ถ้า token ยังไม่ได้เลือกสาขา บัญชีถูกปิด/ลบ หรือไม่มีสิทธิ์สาขาใน token แล้ว
+ */
+export const resolveSession = (payload) => {
+  if (payload.pendingBranchSelection) {
+    throw ApiError.forbidden('ต้องเลือกสาขาก่อนใช้งาน (POST /auth/select-branch)');
+  }
+  const user = findActiveUserOrThrow(payload.sub);
+  const branchId = payload.branchId ?? null;
+  if (branchId === null ? user.role !== 'admin' : !branchRepository.hasAccess(user, branchId)) {
+    throw ApiError.unauthorized('ไม่มีสิทธิ์เข้าถึงสาขานี้แล้ว กรุณาเข้าสู่ระบบใหม่');
+  }
+  return { user, branchId };
+};
+
 /** ตรวจ Bearer token และแนบ req.user + req.branchId */
 export const authenticate = (req, _res, next) => {
   const header = req.headers.authorization ?? '';
@@ -61,26 +77,16 @@ export const authenticate = (req, _res, next) => {
     return next(ApiError.unauthorized('Token ไม่ถูกต้องหรือหมดอายุ'));
   }
 
-  if (payload.pendingBranchSelection) {
-    return next(ApiError.forbidden('ต้องเลือกสาขาก่อนใช้งาน (POST /auth/select-branch)'));
-  }
-
   let user;
+  let branchId;
   try {
     // เช็คสถานะปัจจุบันจาก DB ทุก request แทนที่จะเชื่อ role/username/name ที่ฝังอยู่ใน token
     // เฉยๆ — ไม่งั้นบัญชีที่เพิ่งถูกปิดใช้งานหรือเปลี่ยน role จะยังใช้ token เก่าทำงานต่อได้จนกว่า
     // token จะหมดอายุเอง (สูงสุด 12 ชม. ตาม JWT_EXPIRES_IN) ดูรายงาน security review #5
-    user = findActiveUserOrThrow(payload.sub);
+    // สิทธิ์สาขาก็เช็คทุก request เหมือนกัน เผื่อถูกถอดสิทธิ์หรือสาขาถูกปิดหลัง token ออกไป
+    ({ user, branchId } = resolveSession(payload));
   } catch (err) {
     return next(err);
-  }
-
-  const branchId = payload.branchId ?? null;
-  // เช็คสิทธิ์สาขาจาก DB ทุก request เหมือนกัน (ไม่ใช่แค่ตอน login) เผื่อสิทธิ์ถูกถอดหรือสาขาถูกปิด
-  // ไปแล้วหลัง token ออกไป (ดู branch.repository.js#hasAccess) — branchId เป็น null ได้เฉพาะ admin
-  // เท่านั้น (โหมด "ทุกสาขา") ถ้า role ไม่ใช่ admin แต่ branchId เป็น null แปลว่า token ผิดปกติ
-  if (branchId === null ? user.role !== 'admin' : !branchRepository.hasAccess(user, branchId)) {
-    return next(ApiError.unauthorized('ไม่มีสิทธิ์เข้าถึงสาขานี้แล้ว กรุณาเข้าสู่ระบบใหม่'));
   }
 
   req.user = {

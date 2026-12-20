@@ -109,7 +109,7 @@ class OrderTakingPage extends GetView<MenuBrowseController> {
     Get.bottomSheet<void>(
       Container(
         height: MediaQuery.sizeOf(context).height * 0.85,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
         ),

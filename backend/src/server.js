@@ -18,6 +18,7 @@ import {
   startErpPullSchedule,
   stopErpPullSchedule,
 } from './modules/erp/erp.service.js';
+import { dailySummaryService } from './modules/daily-summary/daily-summary.service.js';
 import { logger } from './core/telemetry/logger.js';
 import { startMetricsServer } from './core/telemetry/metrics.js';
 
@@ -42,6 +43,7 @@ initSocket(server);
 scaleService.start();
 // ดึง master data จาก PaynEat ERP ตามรอบ — เครื่องที่ใช้งานเดี่ยวไม่มีการเชื่อมต่อ จึงไม่มีอะไรเกิดขึ้น (ticket 25)
 startErpPullSchedule();
+dailySummaryService.start();
 // credential ไป ERP ทาง https เท่านั้น (ticket 32) — เตือนใน log ถ้าอนุญาต http และหยุดการเชื่อมต่อ http เดิมทันที
 checkErpTransportOnStartup();
 
@@ -73,6 +75,7 @@ const shutdown = (signal) => {
   logger.info(`${signal} received, shutting down`);
   scaleService.stop();
   stopErpPullSchedule();
+  dailySummaryService.stop();
   backupService.stopSchedule();
   stopServerHeartbeat();
   metricsServer?.close();

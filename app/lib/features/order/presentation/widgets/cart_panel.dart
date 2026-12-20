@@ -455,7 +455,7 @@ class _CartFooter extends GetView<CartController> {
                     ? null
                     : () => controller.submit(),
                 icon: controller.isSubmitting.value
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 16,
                         height: 16,
                         child: CircularProgressIndicator(

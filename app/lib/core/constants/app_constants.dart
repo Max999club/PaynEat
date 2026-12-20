@@ -248,4 +248,5 @@ class StorageKeys {
   static const String pendingOrderItems = 'pending_order_items';
   static const String locale = 'app_locale';
   static const String contrast = 'app_contrast';
+  static const String darkMode = 'app_dark_mode';
 }

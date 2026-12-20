@@ -14,11 +14,25 @@ class SettingsController extends GetxController {
   SettingsController({
     required GetSettingsUseCase getSettings,
     required UpdateSettingsUseCase updateSettings,
+    SendDailySummaryUseCase? sendDailySummary,
   }) : _getSettings = getSettings,
-       _updateSettings = updateSettings;
+       _updateSettings = updateSettings,
+       _sendDailySummary = sendDailySummary;
 
   final GetSettingsUseCase _getSettings;
   final UpdateSettingsUseCase _updateSettings;
+  final SendDailySummaryUseCase? _sendDailySummary;
+
+  /// อีเมลรูปแบบพื้นฐาน — ตรวจละเอียดอีกชั้นที่ backend (settings.routes.js)
+  static final RegExp _emailShape = RegExp(r'^[^\s@,]+@[^\s@,]+\.[^\s@,]+$');
+
+  /// เวลา HH:MM 00:00–23:59 เท่ากับ backend
+  static final RegExp timeShape = RegExp(r'^([01]\d|2[0-3]):[0-5]\d$');
+
+  /// อีเมลผู้รับคั่นด้วย , ว่าง = ปิด — คืน false ถ้ามีอันไหนผิดรูปแบบ
+  static bool isValidEmailList(String value) =>
+      value.trim().isEmpty ||
+      value.split(',').every((item) => _emailShape.hasMatch(item.trim()));
 
   final Rx<StoreSettings> settings = StoreSettings.fallback.obs;
   final RxBool isLoading = true.obs;
@@ -50,6 +64,12 @@ class SettingsController extends GetxController {
   final TextEditingController lateFeeRateController = TextEditingController();
   final TextEditingController lateFeeGraceController = TextEditingController();
 
+  /// สรุปยอดประจำวันทางอีเมล (DECISIONS #105)
+  final TextEditingController dailySummaryEmailController =
+      TextEditingController();
+  final RxString dailySummaryTime = '23:00'.obs;
+  final RxBool isSendingSummary = false.obs;
+
   @override
   void onInit() {
     super.onInit();
@@ -71,6 +91,7 @@ class SettingsController extends GetxController {
     scaleLabelPrefixController.dispose();
     lateFeeRateController.dispose();
     lateFeeGraceController.dispose();
+    dailySummaryEmailController.dispose();
     super.onClose();
   }
 
@@ -102,6 +123,8 @@ class SettingsController extends GetxController {
         scaleLabelPluDigits.value = data.scaleLabelPluDigits;
         lateFeeRateController.text = _trimZeros(data.lateFeeAnnualRatePercent);
         lateFeeGraceController.text = '${data.lateFeeGraceDays}';
+        dailySummaryEmailController.text = data.dailySummaryEmail;
+        dailySummaryTime.value = data.dailySummaryTime;
       },
       onFailure: (failure) => errorMessage.value = failure.message,
     );
@@ -173,6 +196,13 @@ class SettingsController extends GetxController {
       return;
     }
 
+    final dailySummaryEmail = dailySummaryEmailController.text.trim();
+    if (!isValidEmailList(dailySummaryEmail) ||
+        !timeShape.hasMatch(dailySummaryTime.value)) {
+      AppDialogs.error('settings_daily_summary_invalid'.tr);
+      return;
+    }
+
     isSaving.value = true;
     final result = await _updateSettings(
       UpdateSettingsParams(
@@ -191,6 +221,8 @@ class SettingsController extends GetxController {
         lateFeeAnnualRatePercent: lateFeeRate,
         lateFeeGraceDays: lateFeeGrace,
         timeZone: timeZone,
+        dailySummaryEmail: dailySummaryEmail,
+        dailySummaryTime: dailySummaryTime.value,
       ),
     );
     isSaving.value = false;
@@ -200,6 +232,21 @@ class SettingsController extends GetxController {
         settings.value = data;
         AppDialogs.success('settings_saved_success'.tr);
       },
+      onFailure: (failure) => AppDialogs.error(failure.message),
+    );
+  }
+
+  /// ปุ่ม "ส่งทดสอบ" — ส่งยอดของวันนี้ไปที่อีเมลที่ "บันทึกแล้ว" ทันที
+  Future<void> sendDailySummaryNow() async {
+    final send = _sendDailySummary;
+    if (send == null || isSendingSummary.value) return;
+    isSendingSummary.value = true;
+    final result = await send();
+    isSendingSummary.value = false;
+    result.fold(
+      onSuccess: (to) => AppDialogs.success(
+        'settings_daily_summary_sent'.trParams({'to': to}),
+      ),
       onFailure: (failure) => AppDialogs.error(failure.message),
     );
   }

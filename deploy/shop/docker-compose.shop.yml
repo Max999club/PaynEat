@@ -1,0 +1,49 @@
+# PaynEat สำหรับร้านจริงบน Docker Desktop (Windows) — ติดตั้งด้วย deploy/shop/install-shop.ps1 (ดู SHOP-INSTALL.md)
+#   ต่างจากเดโม (deploy/demo/): ไม่มีบัญชีเดโม รหัสลับ/รหัสผ่านสุ่มใหม่ของแต่ละร้านอยู่ในไฟล์ .env ข้างไฟล์นี้
+#   (ตัวติดตั้งสร้างให้) ไม่มีเมนู/ลูกค้า/เลขผู้เสียภาษีปลอม และแท็บเล็ต/มือถือในร้านเปิด http://<IP เครื่องนี้>:8080 ได้
+#   image มาจาก .github/workflows/shop-images.yml (release "shop") — เว็บ build ด้วย API_BASE_URL=same-origin
+#   และ SIMPLE_SHOP=true จึงใช้ image เดียวได้ทุกร้าน ไม่ต้อง build ใหม่ตาม IP
+name: payneat-shop
+
+services:
+  api:
+    image: payneat-api:shop
+    container_name: payneat-shop-api
+    # JWT_SECRET และ SEED_*_PASSWORD ของร้านนี้ — ไฟล์นี้ห้ามส่งให้ใคร ห้ามอัปโหลดขึ้นเน็ต
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      TZ: Asia/Bangkok
+      # สร้างบัญชีพนักงาน 6 บัญชีด้วยรหัสจาก .env, สาขาเดียว, หมวดเมนูพื้นฐาน และโต๊ะ 10 ตัว — ครั้งแรกเท่านั้น
+      AUTO_SEED: 'true'
+      SEED_PROFILE: shop
+      DATABASE_FILE: data/payneat.sqlite
+      # สำรองข้อมูลชุดที่สองไปโฟลเดอร์ backups ข้างไฟล์นี้บนดิสก์ Windows (นอก Docker) — คัดลอกต่อไป USB/คลาวด์ได้
+      BACKUP_COPY_DIR: /backup-copy
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-60}
+      # หน้าเว็บกับ API อยู่ที่อยู่เดียวกัน (nginx ในคอนเทนเนอร์ web ส่งต่อ /api และ /socket.io) จึงไม่ต้องเปิด CORS
+      CORS_ORIGIN: http://localhost:8080
+      # API อยู่หลัง nginx ของคอนเทนเนอร์ web หนึ่งชั้น — นับการล็อกอินผิดต่อเครื่องในร้าน ไม่ใช่ต่อ nginx
+      TRUST_PROXY: '1'
+      SCALE_DRIVER: 'off'
+    # API ไม่เปิดออก Wi-Fi ร้าน — เครื่องอื่นเข้าผ่านพอร์ต 8080 ของ web เท่านั้น พอร์ตนี้ไว้ให้ตัวติดตั้งตรวจสถานะ
+    ports:
+      - '127.0.0.1:3000:3000'
+    volumes:
+      - payneat-data:/app/data
+      - ./backups:/backup-copy
+    restart: unless-stopped
+
+  web:
+    image: payneat-web:shop
+    container_name: payneat-shop-web
+    # เปิดทุก network ของเครื่อง เพื่อให้แท็บเล็ต/มือถือใน Wi-Fi ร้านเข้าได้ — ห้าม forward พอร์ตนี้ออกอินเทอร์เน็ต
+    ports:
+      - '8080:80'
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  payneat-data:
