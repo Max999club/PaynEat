@@ -56,6 +56,10 @@ export const settingsService = {
       // เขตเวลาของร้าน (T03 #94, DECISIONS #101) — ตอบว่า "วันนี้ของร้าน" คือวันไหน ไม่ขึ้นกับ TZ ของเครื่อง
       // ค่าที่บันทึกไว้เสียหาย (ไม่ใช่ชื่อ IANA) ถือเป็นค่าเริ่มต้นแทนการ throw ทุกที่ที่อ่าน
       timeZone: normalizeTimeZone(raw.time_zone) ?? DEFAULT_TIME_ZONE,
+      // สรุปยอดประจำวันทางอีเมล (fork Max999club, DECISIONS #105) — ว่าง = ไม่ส่ง เวลาเป็นเวลาท้องถิ่นของร้าน
+      dailySummaryEmail: raw.daily_summary_email ?? '',
+      dailySummaryTime: raw.daily_summary_time ?? '23:00',
+      dailySummaryLastSent: raw.daily_summary_last_sent ?? null,
       // อ่านอย่างเดียว — มาจาก env (SMTP_HOST) ไม่ใช่ตาราง settings แอปใช้ซ่อน/เปิดปุ่ม "ส่งอีเมล"
       emailEnabled: mailer.isConfigured(),
     };
@@ -79,6 +83,8 @@ export const settingsService = {
       lateFeeAnnualRatePercent: 'late_fee_annual_rate',
       lateFeeGraceDays: 'late_fee_grace_days',
       timeZone: 'time_zone',
+      dailySummaryEmail: 'daily_summary_email',
+      dailySummaryTime: 'daily_summary_time',
     };
     // เฉพาะ VAT/ค่าบริการ (ตัวเลขที่กระทบยอดขายทุกบิลทันที) และอัตราดอกเบี้ยผิดนัด (กระทบหนี้ลูกค้า)
     // ที่ต้อง log — ดู docs/tickets/08-audit-log.md

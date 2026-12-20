@@ -123,7 +123,7 @@ class _MenuFormPageState extends State<MenuFormPage> {
   Future<ImageSource?> _askImageSource() => Get.bottomSheet<ImageSource>(
     SafeArea(
       child: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         ),
@@ -569,7 +569,7 @@ class _MenuFormPageState extends State<MenuFormPage> {
               () => FilledButton(
                 onPressed: _controller.isSaving.value ? null : _submit,
                 child: _controller.isSaving.value
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 18,
                         height: 18,
                         child: CircularProgressIndicator(

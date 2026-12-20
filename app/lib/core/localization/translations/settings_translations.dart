@@ -79,6 +79,23 @@ const Map<String, String> settingsTranslationsTh = {
       'เลือก "สูง" ถ้าจอโดนแดด อยู่ในครัว หรือมองเห็นตัวหนังสือไม่ชัด',
   'settings_contrast_standard': 'ปกติ',
   'settings_contrast_high': 'สูง',
+  'settings_dark_title': 'โหมดมืด',
+  'settings_dark_subtitle': 'พื้นสีเข้ม ถนอมสายตาตอนกลางคืนหรือในร้านที่ไฟสลัว',
+  'settings_dark_off': 'สว่าง',
+  'settings_dark_on': 'มืด',
+  'settings_daily_summary_title': 'สรุปยอดประจำวันทางอีเมล',
+  'settings_daily_summary_subtitle':
+      'ส่งยอดขาย ช่องทางชำระ และเมนูขายดีของวันนั้นเป็นข้อความอ่านง่ายทุกวันตามเวลาที่ตั้ง',
+  'settings_daily_summary_email_label': 'อีเมลผู้รับ',
+  'settings_daily_summary_email_helper':
+      'หลายคนคั่นด้วยเครื่องหมาย , — เว้นว่างไว้ = ไม่ส่ง',
+  'settings_daily_summary_time_label': 'ส่งทุกวันเวลา @time น.',
+  'settings_daily_summary_send_button': 'ส่งทดสอบตอนนี้',
+  'settings_daily_summary_sent': 'ส่งสรุปยอดวันนี้ไปที่ @to แล้ว',
+  'settings_daily_summary_invalid':
+      'อีเมลผู้รับสรุปยอดไม่ถูกต้อง (หลายคนคั่นด้วย ,) หรือเวลาไม่ใช่ HH:MM',
+  'settings_daily_summary_no_email':
+      'ยังไม่ได้ตั้งอีเมลผู้รับสรุปยอดประจำวัน — กรอกอีเมลแล้วกดบันทึกก่อน',
 
   'settings_loyalty_title': 'แต้มสะสม',
   'settings_loyalty_subtitle': 'อัตราแลกแต้ม มีผลกับทุกออเดอร์หลังจากนี้',
@@ -191,6 +208,24 @@ const Map<String, String> settingsTranslationsEn = {
       'Pick "High" for screens in sunlight or in the kitchen, or if text is hard to read',
   'settings_contrast_standard': 'Standard',
   'settings_contrast_high': 'High',
+  'settings_dark_title': 'Dark mode',
+  'settings_dark_subtitle':
+      'A dark background that is easier on the eyes at night or in a dim room',
+  'settings_dark_off': 'Light',
+  'settings_dark_on': 'Dark',
+  'settings_daily_summary_title': 'Daily summary e-mail',
+  'settings_daily_summary_subtitle':
+      'Sends the day\'s sales, payment methods and best sellers as plain text every day at the set time',
+  'settings_daily_summary_email_label': 'Recipient e-mail',
+  'settings_daily_summary_email_helper':
+      'Separate several addresses with , — leave empty to turn off',
+  'settings_daily_summary_time_label': 'Send daily at @time',
+  'settings_daily_summary_send_button': 'Send a test now',
+  'settings_daily_summary_sent': 'Today\'s summary was sent to @to',
+  'settings_daily_summary_invalid':
+      'Daily summary e-mail is invalid (separate with ,) or the time is not HH:MM',
+  'settings_daily_summary_no_email':
+      'No daily summary recipient yet — enter an e-mail and save first',
 
   'settings_loyalty_title': 'Loyalty points',
   'settings_loyalty_subtitle':
@@ -295,6 +330,21 @@ const Map<String, String> settingsTranslationsKo = {
       '햇빛이 드는 자리나 주방에 두는 화면, 글씨가 잘 안 보일 때는 "높음"을 선택하세요',
   'settings_contrast_standard': '표준',
   'settings_contrast_high': '높음',
+  'settings_dark_title': '다크 모드',
+  'settings_dark_subtitle': '밤이나 어두운 매장에서 눈이 편한 어두운 배경',
+  'settings_dark_off': '밝게',
+  'settings_dark_on': '어둡게',
+  'settings_daily_summary_title': '일일 매출 요약 이메일',
+  'settings_daily_summary_subtitle':
+      '그날의 매출, 결제 수단, 인기 메뉴를 매일 설정한 시간에 텍스트로 보냅니다',
+  'settings_daily_summary_email_label': '받는 이메일',
+  'settings_daily_summary_email_helper': '여러 개는 , 로 구분 — 비워 두면 보내지 않음',
+  'settings_daily_summary_time_label': '매일 @time 에 보내기',
+  'settings_daily_summary_send_button': '지금 테스트 보내기',
+  'settings_daily_summary_sent': '오늘 요약을 @to 로 보냈습니다',
+  'settings_daily_summary_invalid':
+      '요약 이메일이 올바르지 않거나 (, 로 구분) 시간이 HH:MM 형식이 아닙니다',
+  'settings_daily_summary_no_email': '요약을 받을 이메일이 없습니다 — 이메일을 입력하고 먼저 저장하세요',
   'settings_loyalty_title': '적립금',
   'settings_loyalty_subtitle': '적립·사용 기준 — 이후 주문부터 적용됩니다',
   'settings_points_earn_rate_label': '1포인트 적립에 필요한 결제 금액',

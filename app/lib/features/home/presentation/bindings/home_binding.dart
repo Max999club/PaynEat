@@ -202,6 +202,7 @@ class HomeBinding extends Bindings {
       () => SettingsController(
         getSettings: Get.find<GetSettingsUseCase>(),
         updateSettings: Get.find<UpdateSettingsUseCase>(),
+        sendDailySummary: Get.find<SendDailySummaryUseCase>(),
       ),
       fenix: true,
     );

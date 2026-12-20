@@ -26,44 +26,74 @@ class AppColors {
 
   static bool get isHighContrast => contrast == AppContrast.high;
 
+  /// โหมดมืด — ตั้งผ่าน [ThemeModeService] เท่านั้น (static ด้วยเหตุผลเดียวกับ [contrast])
+  ///
+  /// สีความหมาย (ส้ม/เขียว/เหลือง/แดง) เหมือนเดิม เปลี่ยนแค่พื้น ตัวหนังสือ ขอบ และชุด *Ink
+  /// ให้เป็นเฉดสว่างที่อ่านออกบนพื้นมืด โหมดมืดชนะคอนทราสต์สูงเมื่อเปิดทั้งคู่ (ตัวหนังสือหลักเป็นขาวล้วน)
+  static bool dark = false;
+
   static const Color primary = Color(0xFFFF6B2C);
   static const Color primaryDark = Color(0xFFE2551A);
-  static Color get primarySoft =>
-      isHighContrast ? const Color(0xFFFFF4EE) : const Color(0xFFFFF1EA);
+  static Color get primarySoft => dark
+      ? const Color(0xFF3A2317)
+      : isHighContrast
+      ? const Color(0xFFFFF4EE)
+      : const Color(0xFFFFF1EA);
 
   static const Color secondary = Color(0xFF12B886);
-  static Color get secondarySoft =>
-      isHighContrast ? const Color(0xFFEAF8F3) : const Color(0xFFE6F7F1);
+  static Color get secondarySoft => dark
+      ? const Color(0xFF12332A)
+      : isHighContrast
+      ? const Color(0xFFEAF8F3)
+      : const Color(0xFFE6F7F1);
 
   /// โหมดคอนทราสต์สูงใช้พื้นขาวล้วน แล้วให้ "ขอบเข้ม" เป็นตัวแยกการ์ดแทนพื้นเทา
   /// พื้นเทาอ่อนกินคอนทราสต์ของตัวหนังสือที่วางบนมันไปราว 0.5 จุด
-  static Color get background =>
-      isHighContrast ? const Color(0xFFFFFFFF) : const Color(0xFFF6F7F9);
-  static const Color surface = Color(0xFFFFFFFF);
-  static Color get surfaceAlt =>
-      isHighContrast ? const Color(0xFFEFF1F4) : const Color(0xFFF0F2F5);
+  static Color get background => dark
+      ? const Color(0xFF121417)
+      : isHighContrast
+      ? const Color(0xFFFFFFFF)
+      : const Color(0xFFF6F7F9);
+  static Color get surface =>
+      dark ? const Color(0xFF1C1F24) : const Color(0xFFFFFFFF);
+  static Color get surfaceAlt => dark
+      ? const Color(0xFF282C33)
+      : isHighContrast
+      ? const Color(0xFFEFF1F4)
+      : const Color(0xFFF0F2F5);
 
-  static Color get textPrimary => textPrimaryFor(contrast);
+  static Color get textPrimary => dark
+      ? (isHighContrast ? const Color(0xFFFFFFFF) : const Color(0xFFECEFF3))
+      : textPrimaryFor(contrast);
 
   /// ค่าของโหมดที่ระบุ — มีไว้ให้เทสต์เทียบสองโหมดได้โดยไม่ต้องสลับ state ไปมา
   static Color textPrimaryFor(AppContrast mode) => mode == AppContrast.high
       ? const Color(0xFF000000)
       : const Color(0xFF1A1D21);
-  static Color get textSecondary =>
-      isHighContrast ? const Color(0xFF2B3238) : const Color(0xFF646D79);
+  static Color get textSecondary => dark
+      ? const Color(0xFFB4BCC7)
+      : isHighContrast
+      ? const Color(0xFF2B3238)
+      : const Color(0xFF646D79);
 
   /// สงวนไว้ให้ "ปุ่ม/ช่องกรอกที่ถูกปิดใช้งาน" และ placeholder เท่านั้น
   /// โหมดปกติคอนทราสต์แค่ 2.54:1 จึงห้ามใช้กับข้อความที่ผู้ใช้ต้องอ่านจริง
   /// (ใช้ textSecondary แทน) — โหมดคอนทราสต์สูงดันขึ้นเป็น 6.70:1 เพื่อให้ placeholder
   /// ยังอ่านออกกลางแดด แต่ยังดูจางกว่าข้อความปกติอย่างชัดเจน
-  static Color get textDisabled =>
-      isHighContrast ? const Color(0xFF4A535C) : const Color(0xFF9CA3AF);
+  static Color get textDisabled => dark
+      ? const Color(0xFF79828E)
+      : isHighContrast
+      ? const Color(0xFF4A535C)
+      : const Color(0xFF9CA3AF);
 
   /// โหมดปกติขอบจางมาก (1.24:1) ตั้งใจให้การ์ดดูลอย ๆ ไม่รก
   /// โหมดคอนทราสต์สูงดันเป็น 4.10:1 ให้ผ่านเกณฑ์องค์ประกอบที่ไม่ใช่ตัวหนังสือ (3:1)
   /// เพราะกลางแดดจ้าขอบจาง ๆ หายไปเลย จนแยกไม่ออกว่าการ์ดไหนจบตรงไหน
-  static Color get border =>
-      isHighContrast ? const Color(0xFF767E89) : const Color(0xFFE5E7EB);
+  static Color get border => dark
+      ? (isHighContrast ? const Color(0xFF8A929C) : const Color(0xFF3A3F47))
+      : isHighContrast
+      ? const Color(0xFF767E89)
+      : const Color(0xFFE5E7EB);
 
   static const Color success = Color(0xFF2F9E44);
   static const Color warning = Color(0xFFF59F00);
@@ -88,31 +118,45 @@ class AppColors {
   // — วัดแค่บนพื้นขาวจะได้เลขสวยเกินจริงราว 0.5-1.5 จุด เพราะของจริงหลายที่
   // วางบนพื้นเทาอ่อนหรือพื้น soft ของสีตัวเอง
   // โหมดคอนทราสต์สูงดันทุกตัวให้ถึง AAA (7:1) ไม่ใช่แค่ AA (4.5:1)
-  static Color get brandInk => isHighContrast
+  static Color get brandInk => dark
+      ? const Color(0xFFFF9C70)
+      : isHighContrast
       ? const Color(0xFF8A2F0B) // 7.45:1 (ต่ำสุดเมื่อเทียบทุกพื้น)
       : const Color(0xFFC2410C); // 5.18:1 — ราคา / ยอดเงิน
 
-  static Color get warningInk => isHighContrast
+  static Color get warningInk => dark
+      ? const Color(0xFFFFC94D)
+      : isHighContrast
       ? const Color(0xFF7A3806) // 7.75:1
       : const Color(0xFFA94E08); // 4.95:1
 
-  static Color get successInk => isHighContrast
+  static Color get successInk => dark
+      ? const Color(0xFF6BD97E)
+      : isHighContrast
       ? const Color(0xFF17501F) // 8.42:1
       : const Color(0xFF247532); // 5.73:1
 
-  static Color get secondaryInk => isHighContrast
+  static Color get secondaryInk => dark
+      ? const Color(0xFF3DD9AB)
+      : isHighContrast
       ? const Color(0xFF065440) // 7.90:1
       : const Color(0xFF0B7A5A); // 5.32:1 — เงินทอน
 
-  static Color get dangerInk => isHighContrast
+  static Color get dangerInk => dark
+      ? const Color(0xFFFF8A8A)
+      : isHighContrast
       ? const Color(0xFF941A1A) // 7.66:1
       : const Color(0xFFC92A2A); // 5.46:1
 
-  static Color get purpleInk => isHighContrast
+  static Color get purpleInk => dark
+      ? const Color(0xFFB79CFF)
+      : isHighContrast
       ? const Color(0xFF3E2196) // 9.96:1
       : const Color(0xFF5B34D1); // 7.35:1
 
-  static Color get infoInk => isHighContrast
+  static Color get infoInk => dark
+      ? const Color(0xFF7CC4FF)
+      : isHighContrast
       ? const Color(0xFF104A80) // 8.02:1
       : const Color(0xFF1764AC); // 5.42:1
 
@@ -121,7 +165,8 @@ class AppColors {
   /// โหมดปกติใช้สีสดเต็มที่ เพราะจอครัวกับผังโต๊ะอาศัยความสดของสีในการกวาดสายตา
   /// หาของที่ต้องทำจากระยะไกล ส่วนโหมดคอนทราสต์สูงเปลี่ยนเป็นเฉดเข้มเพื่อดัน
   /// คอนทราสต์กับป้ายให้ถึง AAA ซึ่งสีสดทำไม่ได้ทุกตัว (เขียวได้แค่ 4.91:1)
-  static Color fillOf(Color base) => isHighContrast ? inkOf(base) : base;
+  static Color fillOf(Color base) =>
+      isHighContrast && !dark ? inkOf(base) : base;
 
   /// สีตัวหนังสือ/ไอคอนที่อ่านออกบนพื้นสีที่ให้มา
   ///

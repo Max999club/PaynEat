@@ -266,6 +266,32 @@ class _ContrastCardState extends State<_ContrastCard> {
               if (mounted) setState(() {});
             },
           ),
+          const SizedBox(height: 20),
+          SectionHeader(
+            title: 'settings_dark_title'.tr,
+            subtitle: 'settings_dark_subtitle'.tr,
+          ),
+          const SizedBox(height: 12),
+          SegmentedButton<bool>(
+            key: const ValueKey('dark-mode-toggle'),
+            segments: [
+              ButtonSegment(
+                value: false,
+                icon: const Icon(Icons.light_mode_outlined),
+                label: Text('settings_dark_off'.tr),
+              ),
+              ButtonSegment(
+                value: true,
+                icon: const Icon(Icons.dark_mode_outlined),
+                label: Text('settings_dark_on'.tr),
+              ),
+            ],
+            selected: {ContrastService.isDark},
+            onSelectionChanged: (selection) async {
+              await ContrastService.changeDark(selection.first);
+              if (mounted) setState(() {});
+            },
+          ),
         ],
       ),
     );

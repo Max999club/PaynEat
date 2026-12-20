@@ -724,6 +724,9 @@ class DemoSeed {
     'timeZone': 'Asia/Bangkok',
     // โหมดสาธิตจำลองการส่งอีเมล (ticket 23) — กดส่งได้ บันทึกประวัติ แต่ไม่มีอีเมลออกไปจริง
     'emailEnabled': true,
+    // สรุปยอดประจำวันทางอีเมล (DECISIONS #105) — ค่าเริ่มต้นเดียวกับ backend (ว่าง = ไม่ส่ง)
+    'dailySummaryEmail': '',
+    'dailySummaryTime': '23:00',
   };
 
   /// ลูกค้าเครดิตตัวอย่าง (ดู docs/tickets/20-b2b-credit.md) — mirror ของ backend seed

@@ -306,7 +306,7 @@ class _OfflineQueueBadge extends StatelessWidget {
                 child: FilledButton(
                   onPressed: queue.isSyncing.value ? null : queue.syncNow,
                   child: queue.isSyncing.value
-                      ? const SizedBox(
+                      ? SizedBox(
                           width: 18,
                           height: 18,
                           child: CircularProgressIndicator(

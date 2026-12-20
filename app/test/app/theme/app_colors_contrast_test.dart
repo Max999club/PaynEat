@@ -29,7 +29,10 @@ double _contrast(Color a, Color b) {
 void main() {
   // AppColors.contrast เป็น static ที่ใช้ร่วมกันทั้ง process — ถ้าเทสต์ไหนตั้งค้างไว้
   // เทสต์ตัวถัดไปจะวาดด้วยพาเลตต์ผิดโดยหาสาเหตุยากมาก
-  tearDown(() => AppColors.contrast = AppContrast.standard);
+  tearDown(() {
+    AppColors.contrast = AppContrast.standard;
+    AppColors.dark = false;
+  });
 
   /// ทุกพื้นที่ ink ถูกวางจริงในแอป — ไม่ใช่แค่พื้นขาว
   ///
@@ -255,5 +258,32 @@ void main() {
       expect(high, isNot(standard));
       expect(high, AppColors.brandInk);
     });
+  });
+
+  // โหมดมืด: ชุด *Ink และตัวหนังสือต้องอ่านออก (AA 4.5:1) บนทุกพื้นมืดที่ใช้จริง
+  // ทั้งคอนทราสต์ปกติและสูง (โหมดมืดชนะคอนทราสต์สูงเมื่อเปิดคู่กัน)
+  for (final mode in AppContrast.values) {
+    test('โหมดมืด (${mode.name}) — ตัวหนังสือทุกสีผ่าน 4.5:1 บนทุกพื้น', () {
+      AppColors.dark = true;
+      AppColors.contrast = mode;
+      for (final (inkName, ink) in readableInk()) {
+        for (final (bgName, bg) in surfaces()) {
+          expect(
+            _contrast(ink, bg),
+            greaterThanOrEqualTo(4.5),
+            reason: '$inkName บน $bgName',
+          );
+        }
+      }
+    });
+  }
+
+  test('โหมดมืดเปลี่ยนพื้นเป็นสีเข้ม และปิดแล้วกลับเป็นพาเลตต์เดิม', () {
+    final lightSurface = AppColors.surface;
+    AppColors.dark = true;
+    expect(AppColors.surface.computeLuminance(), lessThan(0.05));
+    expect(AppColors.textPrimary.computeLuminance(), greaterThan(0.7));
+    AppColors.dark = false;
+    expect(AppColors.surface, lightSurface);
   });
 }

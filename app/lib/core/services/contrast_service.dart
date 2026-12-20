@@ -23,18 +23,38 @@ class ContrastService {
 
   static bool get isHigh => AppColors.isHighContrast;
 
+  /// โหมดมืด — ผูกกับเครื่องเหมือนคอนทราสต์ (จอครัวตอนกลางคืน/ร้านไฟสลัว)
+  static bool get isDark => AppColors.dark;
+
   /// อ่านค่าที่เคยเลือกไว้กลับมาตอนเปิดแอป — เรียกก่อนสร้าง widget แรกเสมอ
   static void restore() {
     if (!Get.isRegistered<StorageService>()) return;
-    final saved = Get.find<StorageService>().contrast;
-    AppColors.contrast = saved == _highValue
+    final storage = Get.find<StorageService>();
+    AppColors.contrast = storage.contrast == _highValue
         ? AppContrast.high
         : AppContrast.standard;
+    AppColors.dark = storage.darkMode == 'dark';
   }
 
   static Future<void> change(bool high) async {
     AppColors.contrast = high ? AppContrast.high : AppContrast.standard;
+    _redraw();
+    if (Get.isRegistered<StorageService>()) {
+      await Get.find<StorageService>().saveContrast(
+        high ? _highValue : 'standard',
+      );
+    }
+  }
 
+  static Future<void> changeDark(bool dark) async {
+    AppColors.dark = dark;
+    _redraw();
+    if (Get.isRegistered<StorageService>()) {
+      await Get.find<StorageService>().saveDarkMode(dark ? 'dark' : 'light');
+    }
+  }
+
+  static void _redraw() {
     // ธีมถูกสร้างใหม่จาก AppColors ที่เพิ่งเปลี่ยน — ต้องสั่ง GetX ให้ใช้ตัวใหม่
     // ไม่งั้นสีที่ไหลผ่านธีม (AppBar, การ์ด, ช่องกรอก) จะค้างเป็นของโหมดเดิม
     Get.changeTheme(AppTheme.light);
@@ -46,11 +66,5 @@ class ContrastService {
     // ถ้าเรียกตอนที่ยังอยู่กลางเฟรม (ซึ่งเป็นกรณีปกติ เพราะถูกเรียกจาก onPressed
     // ของปุ่ม) จะชน assertion `schedulerPhase == idle` ของ Flutter แล้วแอปพัง
     SchedulerBinding.instance.addPostFrameCallback((_) => Get.forceAppUpdate());
-
-    if (Get.isRegistered<StorageService>()) {
-      await Get.find<StorageService>().saveContrast(
-        high ? _highValue : 'standard',
-      );
-    }
   }
 }

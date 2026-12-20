@@ -250,7 +250,7 @@ class _LoginFormPanel extends GetView<AuthController> {
                         ? null
                         : controller.submitLogin,
                     child: controller.isLoading.value
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 20,
                             height: 20,
                             child: CircularProgressIndicator(

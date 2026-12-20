@@ -8,6 +8,9 @@ import '../../domain/entities/store_settings.dart';
 abstract class SettingsRemoteDataSource {
   Future<StoreSettings> get();
   Future<StoreSettings> update(Map<String, dynamic> changes);
+
+  /// ส่งสรุปยอดของวันนี้ทันที คืนอีเมลผู้รับ
+  Future<String> sendDailySummary();
 }
 
 class SettingsRemoteDataSourceImpl implements SettingsRemoteDataSource {
@@ -35,6 +38,8 @@ class SettingsRemoteDataSourceImpl implements SettingsRemoteDataSource {
     lateFeeGraceDays: (json['lateFeeGraceDays'] as num?)?.toInt() ?? 0,
     timeZone: json['timeZone'] as String? ?? StoreSettings.defaultTimeZone,
     emailEnabled: json['emailEnabled'] as bool? ?? false,
+    dailySummaryEmail: json['dailySummaryEmail'] as String? ?? '',
+    dailySummaryTime: json['dailySummaryTime'] as String? ?? '23:00',
   );
 
   @override
@@ -47,5 +52,11 @@ class SettingsRemoteDataSourceImpl implements SettingsRemoteDataSource {
   Future<StoreSettings> update(Map<String, dynamic> changes) async {
     final result = await _client.patch(ApiEndpoints.settings, body: changes);
     return _fromJson(result.asMap);
+  }
+
+  @override
+  Future<String> sendDailySummary() async {
+    final result = await _client.post(ApiEndpoints.settingsDailySummarySend);
+    return result.asMap['to'] as String? ?? '';
   }
 }

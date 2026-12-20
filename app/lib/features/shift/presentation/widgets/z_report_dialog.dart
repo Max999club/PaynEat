@@ -183,7 +183,7 @@ class ZReportDialog extends StatelessWidget {
                       ? null
                       : () => controller.exportZReportCsv(shiftId),
                   icon: controller.isExportingZReport.value
-                      ? const SizedBox(
+                      ? SizedBox(
                           width: 16,
                           height: 16,
                           child: CircularProgressIndicator(

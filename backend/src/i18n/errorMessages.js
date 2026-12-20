@@ -49,6 +49,11 @@ export const ERROR_MESSAGES = [
     ko: '로그인에 여러 번 실패했습니다 — 15분 후에 다시 시도해 주세요',
   },
   {
+    th: 'ยังไม่ได้ตั้งอีเมลผู้รับสรุปยอดประจำวัน',
+    en: 'No recipient is set for the daily summary e-mail yet',
+    ko: '일일 매출 요약을 받을 이메일이 아직 설정되지 않았습니다',
+  },
+  {
     th: 'เกิดข้อผิดพลาดภายในระบบ',
     en: 'Something went wrong on the server',
     ko: '서버에서 오류가 발생했습니다',

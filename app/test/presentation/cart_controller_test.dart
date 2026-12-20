@@ -38,6 +38,9 @@ class _FakeOrderRepository implements OrderRepository {
 
 class _FakeSettingsRepository implements SettingsRepository {
   @override
+  Future<Result<String>> sendDailySummary() async => const Result.success('');
+
+  @override
   Future<Result<StoreSettings>> get() async => const Result.success(
     StoreSettings(
       storeName: 'ร้านทดสอบ',
@@ -65,6 +68,8 @@ class _FakeSettingsRepository implements SettingsRepository {
     double? lateFeeAnnualRatePercent,
     int? lateFeeGraceDays,
     String? timeZone,
+    String? dailySummaryEmail,
+    String? dailySummaryTime,
   }) async => get();
 }
 

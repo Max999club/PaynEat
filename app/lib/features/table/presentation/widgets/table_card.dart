@@ -49,7 +49,7 @@ class TableCard extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [color.withValues(alpha: 0.07), Colors.white],
+              colors: [color.withValues(alpha: 0.07), AppColors.surface],
             ),
           ),
           child: Column(

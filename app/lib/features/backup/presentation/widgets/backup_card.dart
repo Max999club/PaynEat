@@ -168,7 +168,7 @@ class _Details extends GetView<BackupController> {
             style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
             onPressed: busy ? null : controller.backupNow,
             icon: busy
-                ? const SizedBox(
+                ? SizedBox(
                     width: 18,
                     height: 18,
                     child: CircularProgressIndicator(

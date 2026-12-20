@@ -24,7 +24,7 @@
   <img alt="Node.js" src="https://img.shields.io/badge/Node.js-22-339933?logo=node.js&logoColor=white">
   <img alt="Express" src="https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white">
   <img alt="SQLite" src="https://img.shields.io/badge/SQLite-3-003B57?logo=sqlite&logoColor=white">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-1287%20passing-2F9E44">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-1299%20passing-2F9E44">
   <a href="LICENSE"><img alt="License: Apache 2.0" src="https://img.shields.io/badge/License-Apache%202.0-blue.svg"></a>
 </p>
 
@@ -32,7 +32,7 @@
 a Flutter client (mobile / tablet / web from one codebase, structured with Clean Architecture + GetX) communicating
 with a Node.js REST + WebSocket backend. It covers the complete floor-to-cash workflow — table map, order taking with
 modifiers, live kitchen display, split payments, receipts, and management dashboards — with role-based access
-control and 1287 automated tests.
+control and 1299 automated tests.
 
 > 👤 **Created and maintained by [SuruchBoss](https://github.com/SuruchBoss)** — forks and derivative works are
 > welcome, provided that the [`NOTICE`](NOTICE) file is retained as required by the Apache License 2.0. Contact:
@@ -517,7 +517,8 @@ basic menu categories, 10 tables, no sample menu, customers or tax ID, and no sh
 address (nginx forwards `/api` and `/socket.io`, and the web app is built with `API_BASE_URL=same-origin`), so nothing is rebuilt
 per shop IP and port 3000 stays off the LAN; menus a typical restaurant does not use are hidden (`SIMPLE_SHOP=true`: scale,
 multi-branch, ERP, AI assistant, Korean — the code is still there; receivables and QR self-order stay visible); and every backup is copied to a `backups` folder
-on the Windows disk, with double-click **Start / Stop / Open backups folder / Restore a backup** files. The images are built and
+on the Windows disk, with double-click **Start / Stop / Update / Open backups folder / Restore a backup / Collect logs for support**
+files (an update keeps the data and passwords; the support log has no `.env` or passwords — see `docs/DECISIONS.md` #105). The images are built and
 smoke-tested on every `main` change by [`shop-images.yml`](.github/workflows/shop-images.yml) and published to the `shop`
 release (see `docs/DECISIONS.md` #103).
 
@@ -723,6 +724,13 @@ In demo mode, the login page provides a demo-account chip for every role; **a si
     → under the login button it says "Connected to http://<IP>:8080" (the page's own address) → **Settings → Back up now** → the new
     file appears in `PaynEat-Shop\backups` right away (see [`deploy/shop/SHOP-INSTALL.md`](deploy/shop/SHOP-INSTALL.md), `docs/DECISIONS.md` #103)
 
+32. **Daily summary e-mail + dark mode** (Option A/B/E with SMTP set up, or `MAIL_TRANSPORT=json`) → log in as `manager`
+    → **Settings → Daily summary e-mail** → enter a recipient, pick a send time → **Save** → **Send a test now** → a plain-text e-mail
+    "สรุปยอดขายประจำวัน" arrives with net sales, bill count, payment methods (credit sales included), VAT and the top 5 items, matching
+    today's report, and the server sends it by itself every day at the set time (23:00 by default) → go to **Profile** → **Dark mode → Dark**
+    → every screen turns dark at once and stays dark after reopening the app (stored per device, not per account); it works together
+    with high contrast (see `docs/DECISIONS.md` #105, #106)
+
 **Business rules you can try**
 
 - **Real-shop install** (Option E) → log in as `admin` / `admin123` → rejected (no demo accounts) · **Settings** has no scale
@@ -732,6 +740,9 @@ In demo mode, the login page provides a demo-account chip for every role; **a si
   `manager123`, says "Too many failed sign-in attempts — please wait 15 minutes and try again" while `cashier` still signs in · open the
   kitchen screen as `kitchen`, then have `admin` deactivate `kitchen` → the kitchen screen shows offline at once and cannot reconnect
   (see `docs/DECISIONS.md` #104)
+- **Daily summary** → leave the recipient empty and press **Send a test now** → "No recipient is set for the daily summary e-mail yet" ·
+  save `owner` (not an e-mail) → rejected · log in as `cashier` → cannot change it (the API answers 403) · a test send does not count as
+  tonight's automatic send (see `docs/DECISIONS.md` #105)
 
 - **Backups** (Options A/B/D) → run `npm run db:restore` while the server is still up → the command refuses and says how to stop
   the server (restoring over data in use is not possible) · log in as `cashier` or `waiter` → no Backups card and no warning
@@ -918,8 +929,8 @@ In demo mode, the login page provides a demo-account chip for every role; **a si
 ### 🧪 Running the tests
 
 ```bash
-cd backend && npm test      # 588 cases — including a 17-step end-to-end walkthrough
-cd app && flutter test      # 639 cases — domain / controller / widget
+cd backend && npm test      # 594 cases — including a 17-step end-to-end walkthrough
+cd app && flutter test      # 645 cases — domain / controller / widget
 cd app && flutter test test_e2e   # 60 cases — the real app talking to the real backend (run npm ci in backend first)
 ```
 
@@ -1137,6 +1148,10 @@ cd app && flutter test test_e2e   # 60 cases — the real app talking to the rea
   with an **Export CSV** button for each report type (sales summary/top items/sales by day) for the
   selected date range (web only — see `docs/tickets/12-report-export.md`). Files include a
   UTF-8 BOM, so Thai text opens correctly in Excel, both in Demo Mode and with the real backend (#45)
+- **Daily summary e-mail** — set the recipients (several allowed) and a send time in Settings; the server e-mails that day's figures as
+  easy-to-read plain text every day (net sales, bills, payment methods, VAT, top 5 items — the same numbers as the report). If the shop PC
+  is off at that time it sends once it is back before midnight, retries every 15 minutes after a failure, and has a test button
+  (admin/manager · uses the same SMTP as receivable documents · see `docs/DECISIONS.md` #105)
 - **Menu management** — add/edit/delete items and define custom modifier groups; mark an item as
   **sold by weight** (price per kg) and assign a **barcode/scale PLU** (a code already used by another
   item in the same branch is rejected)
@@ -1235,7 +1250,10 @@ cd app && flutter test test_e2e   # 60 cases — the real app talking to the rea
 - **Real-shop installer for Windows** (Option E, `deploy/shop/`) — generates the shop's own secret and passwords, ships no demo
   accounts or data, lets tablets in the shop open `http://<shop PC IP>:8080` right away because the web page and the API share one
   address (`API_BASE_URL=same-origin`), and copies backups to the Windows disk with a double-click restore file
-  (see [`deploy/shop/SHOP-INSTALL.md`](deploy/shop/SHOP-INSTALL.md), `docs/DECISIONS.md` #103)
+  (see [`deploy/shop/SHOP-INSTALL.md`](deploy/shop/SHOP-INSTALL.md), `docs/DECISIONS.md` #103).
+  `Update PaynEat.cmd` updates to the newest version and keeps the data, and `Collect logs for support.cmd` zips what is needed to
+  find a problem (no secrets or passwords). CI checks on every build that a waiter's order reaches the kitchen screen through the web
+  port, the same way tablets in the shop connect (#105)
 - **Failed sign-in limit** — 5 per device and username (20 per username across all devices) in 15 minutes, then 429 until the
   window ends. The live connection (socket.io) checks account status and branch access in the database like the REST API, and
   disconnects a user's devices as soon as the account is deactivated, deleted or changes role (see `docs/DECISIONS.md` #104)
@@ -1252,6 +1270,9 @@ cd app && flutter test test_e2e   # 60 cases — the real app talking to the rea
   token moves from AA (4.5:1) to AAA (7:1) and card borders from 1.24:1 to 4.10:1. Hues and
   their meanings are unchanged; only the depth changes. The setting is stored per device, not per account
   (see `docs/DECISIONS.md` #18)
+- **Dark mode**, switched on the **Profile** page next to high contrast (the two combine) — dark backgrounds and cards with
+  brighter text and status colours that meet the same bar as light mode (AA, and AAA with high contrast — tested). Stored per
+  device (see `docs/DECISIONS.md` #106)
 - **Passed a full OWASP Top 10 security review** — all 7 findings fixed, with fail-closed behaviour throughout:
   no fallback JWT secret in the code; a deactivated or role-changed account loses access immediately
   rather than when its token expires; a manager cannot self-promote or modify an admin
@@ -1636,13 +1657,13 @@ All endpoints share the same response format:
 ## 🧪 Testing
 
 ```bash
-cd backend && npm test      # 588 cases
-cd app && flutter test      # 639 cases
+cd backend && npm test      # 594 cases
+cd app && flutter test      # 645 cases
 cd app && flutter test test_e2e   # 60 cases (run npm ci in backend first)
 node --test scripts/android-version.test.mjs   # 3 cases — the Google Play build's versionCode (not in the badge)
 ```
 
-The badge counts the backend and app tests (588 + 639 + 60). The `android-version.mjs` script tests verify that a `vX.Y.Z` tag always
+The badge counts the backend and app tests (594 + 645 + 60). The `android-version.mjs` script tests verify that a `vX.Y.Z` tag always
 produces a higher `versionCode` and that a malformed or out-of-range tag fails with a reason; the `android-release.yml` workflow runs them
 before every build (see `docs/DECISIONS.md` #75)
 
@@ -1713,7 +1734,7 @@ images from the production Dockerfiles whenever `main` changes (and on every PR 
 and the web app returns 200. Only then are the images uploaded as the `demo` release for Option D. The job ensures that a broken
 Dockerfile cannot go unnoticed (see `docs/DECISIONS.md` #63, #65)
 
-**Backend (588 cases)** — `node:test` + `supertest`, run over real HTTP against an isolated test database.
+**Backend (594 cases)** — `node:test` + `supertest`, run over real HTTP against an isolated test database.
 The central test is `tests/order-flow.test.js`, which covers the entire floor-to-cash path in 17 steps:
 
 > Select a table → open an order with modifiers → verify the total → the table becomes occupied →
@@ -1858,7 +1879,11 @@ confirms that 5 failed sign-ins per device and username return 429 even with the
 a successful sign-in resets the counter, and upper/lower case count together. `socket-auth.test.js` (4 cases) confirms that the live
 connection checks the account in the database: a token still waiting for branch selection cannot connect, deactivating an account
 disconnects its devices at once, and a role change gives the new role's rooms. `rate-limit.test.js` (3 cases) confirms that the
-request limiter drops expired keys and caps how many keys it keeps (see `docs/DECISIONS.md` #104).
+request limiter drops expired keys and caps how many keys it keeps (see `docs/DECISIONS.md` #104). `daily-summary.test.js` (6 cases)
+confirms that the recipient and send time can be set (off at 23:00 by default), a malformed e-mail or time gets 422 and other staff
+cannot change them, the test button answers 400 without a recipient and 403 for a cashier and sends text with sales, payment methods and
+top items, the scheduler sends once a day after the set time, nothing is sent without a recipient, and a failed send waits 15 minutes
+before retrying (see `docs/DECISIONS.md` #105).
 
 `production-defaults.test.js` (13 cases) checks the production defaults (T19, `docs/DECISIONS.md` #83):
 - with `NODE_ENV=production`, the server refuses to start when `JWT_SECRET` is a sample value from the repository or
@@ -2074,7 +2099,7 @@ creating and editing a customer / searching by phone leaving no name, phone, e-m
 or token in the log, malformed JSON containing a password returning 400 (previously 500) without exposing the body, and no
 table QR token in the log (see `docs/DECISIONS.md` #68)
 
-**Flutter (639 cases)** — organized into 3 levels:
+**Flutter (645 cases)** — organized into 3 levels:
 
 | Level | File | What it tests |
 |---|---|---|
@@ -2107,6 +2132,7 @@ table QR token in the log (see `docs/DECISIONS.md` #68)
 | Controller | `erp_connection_controller_test.dart` | The PaynEat ERP connection section (ticket 25): address/credential/branch codes checked before calling the backend, a successful connect clears the credential field at once, a branch-code refusal from the backend reloads the list, 422 field messages, pull now reports the count and version / a failure reloads the status, leaving connected mode, branch codes sent in capitals, the last pull's problem in the app's language, saying when scheduled pulls have stopped, the create-branch button (success names the branch actually created / a 409 shows the reason and reloads / not in demo mode), demo mode always standalone, parsing the backend's status (including how the credential travels — an older backend that doesn't send it counts as https), and ERP unit names (unknown codes shown as they are) |
 | Controller | `backup_controllers_test.dart` | The Backups section and warning (ticket 33): parsing the backend's answers (two locations with separate status, a Back up now result whose second copy failed, the `backup` field of a shift close), loading the status, a successful backup clearing the warning at once, a failed backup keeping its reason in the card, a timed-out request reloading the real status, which roles see the warning (admin/manager only) and reloading every 15 minutes |
 | Widget | `backup_widgets_test.dart` | The Backups card: time, size, file count, the advice to set a second location, a failing second location shown apart from the first, the warning with its reason and low disk space, no download button; the warning bar: roles without it see nothing, the admin gets a button to Settings, a manager is told to inform the owner |
+| Widget | `settings_daily_summary_test.dart` | Daily summary e-mail: loads the saved recipient/time and sends the edited ones; a malformed e-mail warns and sends nothing (empty turns it off); the test button calls the backend and names the recipient |
 | Widget | `settings_time_zone_test.dart` | The store time zone (T03): loads the saved value (Asia/Bangkok by default) and sends the edited one; a name not shaped like an IANA name warns and sends nothing; typing part of a name and picking it from the suggestions works |
 | Widget | `refund_split_dialog_test.dart` | The refund dialog for a bill paid with points (T11): the first press shows the cash and points to refund and the second refunds without asking again; changing the amount clears the preview so it must be checked again; and an amount the system refuses shows the reason in the dialog without closing it |
 | Widget | `merge_preview_dialog_test.dart` | The merge confirmation (T09): shows both bills' amounts paid and discounts and the merged figures, and confirming returns true; a drop in discounts shows a warning with the amount lost; and a merged total below the money received shows the refund owed and disables merging |
@@ -2142,7 +2168,7 @@ table QR token in the log (see `docs/DECISIONS.md` #68)
 | Widget | `erp_transport_warning_test.dart` | The ERP connection settings (ticket 32): no warning for https or localhost; plain http allowed by the server's administrator shows a red warning naming the setting in all 3 languages and can still pull; an old http connection says to switch, offers the address field, and disables the buttons that would call the ERP |
 | Widget | `order_item_tile_test.dart` | An item the kitchen started then undid back to pending has no remove button; waiters see no cancel button while managers see the cancel (void) button instead (T05, `docs/DECISIONS.md` #86) |
 | Core | `app_clock_test.dart` | `AppClock` freezes and restores the clock correctly, preventing a frozen time from leaking across tests |
-| Core | `app_colors_contrast_test.dart` | Computes real WCAG contrast ratios against **every surface actually used**, not just white — standard mode must pass AA (4.5:1), high-contrast mode AAA (7:1), and any colour used as a button/chip fill must carry a white label |
+| Core | `app_colors_contrast_test.dart` | Computes real WCAG contrast ratios against **every surface actually used**, not just white — standard mode must pass AA (4.5:1), high-contrast mode AAA (7:1), and any colour used as a button/chip fill must carry a white label — dark mode is checked again at both levels on dark surfaces, and switching back restores the light values |
 | Core | `contrast_service_test.dart` | The real toggle path — switching the palette, persisting it, restoring it on next launch, and proving the theme rebuilds its colours instead of caching them once |
 | Core | `promptpay_test.dart` | Mirrors the backend's PromptPay QR algorithm (EMV QR + CRC-16/CCITT-FALSE) in Dart for Demo Mode — includes a golden-value test that checks the payload matches the backend's output character-for-character (ticket 16) |
 | Core | `csv_test.dart` | Mirrors the backend's CSV builder in Dart — header, escaping comma/quote/newline, null values become an empty string, and the output is prefixed with a UTF-8 BOM (ticket 14) |
@@ -2370,6 +2396,11 @@ Completed work, planned work, and known limitations, with the reasoning for each
   secret and passwords, real-shop starting data (`SEED_PROFILE=shop`), tablets in the shop connect by IP with no rebuild
   (`API_BASE_URL=same-origin` + nginx forwarding the API), features a typical restaurant does not use are hidden (`SIMPLE_SHOP`),
   and backups are copied to the Windows disk — it still needs Docker Desktop, so ticket 34 stays open (see `docs/DECISIONS.md` #103)
+- [x] **Daily summary e-mail + an update/support-log path for the shop (Max999club fork)** — a plain-text e-mail at the set time,
+  a test button, `Update PaynEat.cmd` / `Collect logs for support.cmd`, and a CI smoke test that orders reach the kitchen screen
+  (see `docs/DECISIONS.md` #105)
+- [x] **Dark mode (Max999club fork)** — switched on the Profile page, stored per device, passes the contrast tests in standard and
+  high-contrast modes (see `docs/DECISIONS.md` #106)
 - [ ] **A Windows installer for real shops (ticket 34)** — one file the owner installs without IT help, with no Docker or Node to
   install and no demo password or secret; the system starts with the computer and every tablet in the shop opens the same address
   straight away (see `docs/DECISIONS.md` #99)

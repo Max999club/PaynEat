@@ -159,6 +159,39 @@ function Install-PaynEatShop {
       "$c up -d`r`n" +
       "pause`r`n"
     )
+    # Re-runs this installer: downloads the newest fixes and keeps .env, passwords and all data.
+    # The server backs up the database by itself before it changes the database structure.
+    'Update PaynEat.cmd' = (
+      "@echo off`r`n" +
+      "echo Updating PaynEat. Sales data, passwords and backups are kept.`r`n" +
+      "powershell -NoProfile -ExecutionPolicy Bypass -Command `"[Net.ServicePointManager]::SecurityProtocol = 3072; iex ((New-Object Net.WebClient).DownloadString('$release/install-shop.ps1'))`"`r`n" +
+      "pause`r`n"
+    )
+    # Collects what is needed to find a problem into support\PaynEat-support.zip.
+    # It never includes .env or PaynEat-passwords.txt.
+    'Collect logs for support.cmd' = (
+      "@echo off`r`n" +
+      "set OUT=%~dp0support`r`n" +
+      "if not exist `"%OUT%`" mkdir `"%OUT%`"`r`n" +
+      "set LOG=%OUT%\PaynEat-support.txt`r`n" +
+      "echo PaynEat support log> `"%LOG%`"`r`n" +
+      "date /t>> `"%LOG%`"`r`n" +
+      "time /t>> `"%LOG%`"`r`n" +
+      "echo ---- containers ---->> `"%LOG%`"`r`n" +
+      "$c ps>> `"%LOG%`" 2>&1`r`n" +
+      "echo ---- images ---->> `"%LOG%`"`r`n" +
+      "docker image ls --filter reference=payneat-*>> `"%LOG%`" 2>&1`r`n" +
+      "echo ---- newest backups ---->> `"%LOG%`"`r`n" +
+      "dir /o-d `"%~dp0backups\*.sqlite`">> `"%LOG%`" 2>&1`r`n" +
+      "echo ---- logs ---->> `"%LOG%`"`r`n" +
+      "$c logs --no-color --timestamps --tail 3000>> `"%LOG%`" 2>&1`r`n" +
+      "powershell -NoProfile -Command `"Compress-Archive -Force -Path '%LOG%' -DestinationPath '%OUT%\PaynEat-support.zip'`"`r`n" +
+      "echo.`r`n" +
+      "echo Done. Send this file to whoever helps you with PaynEat:`r`n" +
+      "echo     %OUT%\PaynEat-support.zip`r`n" +
+      "start `"`" `"%OUT%`"`r`n" +
+      "pause`r`n"
+    )
   }
   foreach ($name in $cmd.Keys) {
     Set-Content -Path (Join-Path $dir $name) -Value $cmd[$name] -Encoding ASCII -NoNewline
@@ -213,7 +246,7 @@ function Install-PaynEatShop {
     Write-Host 'Log in as admin first: set the shop name, tax info and PromptPay number, add your menu, then change all passwords.'
     try { Start-Process notepad.exe $passwordFile } catch { }
   }
-  Write-Host "Start / Stop / Backups / Restore shortcuts are in: $dir"
+  Write-Host "Start / Stop / Update / Backups / Restore / Collect logs shortcuts are in: $dir"
   try { Start-Process 'http://localhost:8080' } catch { }
 }
 

@@ -23,6 +23,25 @@ import '../widgets/time_zone_field.dart';
 class SettingsPage extends GetView<SettingsController> {
   const SettingsPage({super.key});
 
+  Future<void> _pickSummaryTime(BuildContext context) async {
+    final parts = controller.dailySummaryTime.value.split(':');
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(
+        hour: int.tryParse(parts.first) ?? 23,
+        minute: int.tryParse(parts.last) ?? 0,
+      ),
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
+        child: child!,
+      ),
+    );
+    if (picked == null) return;
+    String two(int value) => value.toString().padLeft(2, '0');
+    controller.dailySummaryTime.value =
+        '${two(picked.hour)}:${two(picked.minute)}';
+  }
+
   @override
   Widget build(BuildContext context) {
     return Obx(() {
@@ -271,6 +290,55 @@ class SettingsPage extends GetView<SettingsController> {
                     ),
                   ),
                   const SizedBox(height: 24),
+                  // สรุปยอดประจำวันทางอีเมล (DECISIONS #105) — ว่าง = ไม่ส่ง
+                  SectionHeader(
+                    title: 'settings_daily_summary_title'.tr,
+                    subtitle: 'settings_daily_summary_subtitle'.tr,
+                  ),
+                  const SizedBox(height: 16),
+                  TextField(
+                    key: const ValueKey('settings-daily-summary-email'),
+                    controller: controller.dailySummaryEmailController,
+                    keyboardType: TextInputType.emailAddress,
+                    decoration: InputDecoration(
+                      labelText: 'settings_daily_summary_email_label'.tr,
+                      hintText: 'owner@gmail.com',
+                      helperText: 'settings_daily_summary_email_helper'.tr,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Obx(
+                        () => OutlinedButton.icon(
+                          key: const ValueKey('settings-daily-summary-time'),
+                          icon: const Icon(Icons.schedule),
+                          label: Text(
+                            'settings_daily_summary_time_label'.trParams({
+                              'time': controller.dailySummaryTime.value,
+                            }),
+                          ),
+                          onPressed: () => _pickSummaryTime(context),
+                        ),
+                      ),
+                      Obx(
+                        () => TextButton.icon(
+                          key: const ValueKey('settings-daily-summary-send'),
+                          icon: const Icon(Icons.send_outlined),
+                          label: Text('settings_daily_summary_send_button'.tr),
+                          onPressed:
+                              controller.isSendingSummary.value ||
+                                  !controller.settings.value.emailEnabled
+                              ? null
+                              : controller.sendDailySummaryNow,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
                   SectionHeader(
                     title: 'settings_loyalty_title'.tr,
                     subtitle: 'settings_loyalty_subtitle'.tr,
@@ -313,7 +381,7 @@ class SettingsPage extends GetView<SettingsController> {
                           ? null
                           : controller.save,
                       child: controller.isSaving.value
-                          ? const SizedBox(
+                          ? SizedBox(
                               width: 18,
                               height: 18,
                               child: CircularProgressIndicator(
@@ -535,7 +603,7 @@ class _PrinterSettingsCard extends GetView<PrinterSettingsController> {
                         ? null
                         : controller.save,
                     child: controller.isSaving.value
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 18,
                             height: 18,
                             child: CircularProgressIndicator(

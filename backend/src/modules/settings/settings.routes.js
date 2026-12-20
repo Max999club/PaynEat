@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { authenticate, authorize } from '../../middlewares/auth.js';
 import { validate } from '../../middlewares/validate.js';
 import { settingsController } from './settings.controller.js';
+import { dailySummaryController } from '../daily-summary/daily-summary.controller.js';
 
 const updateSettingsSchema = z
   .object({
@@ -35,6 +36,25 @@ const updateSettingsSchema = z
     lateFeeGraceDays: z.number().int().min(0).max(365).optional(),
     // ชื่อเขตเวลา IANA (T03 #94) — ตรวจว่าเครื่องรู้จักใน settings.service.js ให้ได้ 400 พร้อมชื่อที่ส่งมา
     timeZone: z.string().trim().min(1).max(64).optional(),
+    // สรุปยอดประจำวัน: อีเมลผู้รับคั่นด้วย , (ว่าง = ปิด) และเวลาส่ง HH:MM ตามเวลาร้าน
+    dailySummaryEmail: z
+      .string()
+      .trim()
+      .max(300)
+      .refine(
+        (value) =>
+          value === '' ||
+          value
+            .split(',')
+            .map((item) => item.trim())
+            .every((item) => z.string().email().safeParse(item).success),
+        'อีเมลผู้รับสรุปยอดไม่ถูกต้อง',
+      )
+      .optional(),
+    dailySummaryTime: z
+      .string()
+      .regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'เวลาส่งสรุปยอดต้องเป็น HH:MM')
+      .optional(),
   })
   .refine(
     (data) => {
@@ -55,6 +75,14 @@ router.patch(
   authorize('admin', 'manager'),
   validate({ body: updateSettingsSchema }),
   settingsController.update,
+);
+
+// ส่งสรุปยอดของวันนี้ทันที (ปุ่ม "ส่งทดสอบ" ในหน้าตั้งค่า) — ไปที่อีเมลที่บันทึกไว้เท่านั้น
+router.post(
+  '/daily-summary/send',
+  authenticate,
+  authorize('admin', 'manager'),
+  dailySummaryController.sendNow,
 );
 
 export default router;
