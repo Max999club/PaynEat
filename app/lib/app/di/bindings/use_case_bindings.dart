@@ -465,6 +465,10 @@ void bindUseCases() {
     () => DeleteStaffUseCase(Get.find<StaffRepository>()),
     fenix: true,
   );
+  Get.lazyPut(
+    () => ResetStaffPasswordUseCase(Get.find<StaffRepository>()),
+    fenix: true,
+  );
 
   // settings
   Get.lazyPut(

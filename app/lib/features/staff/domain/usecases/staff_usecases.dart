@@ -80,3 +80,21 @@ class DeleteStaffUseCase implements UseCase<void, int> {
   @override
   Future<Result<void>> call(int params) => _repository.delete(params);
 }
+
+class ResetStaffPasswordParams {
+  const ResetStaffPasswordParams({required this.id, required this.password});
+
+  final int id;
+  final String password;
+}
+
+class ResetStaffPasswordUseCase
+    implements UseCase<User, ResetStaffPasswordParams> {
+  const ResetStaffPasswordUseCase(this._repository);
+
+  final StaffRepository _repository;
+
+  @override
+  Future<Result<User>> call(ResetStaffPasswordParams params) =>
+      _repository.resetPassword(params.id, params.password);
+}

@@ -12,6 +12,7 @@ import '../../../../core/localization/locale_service.dart';
 import '../../../../core/services/session_service.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../controllers/auth_controller.dart';
+import '../widgets/password_dialog.dart';
 import '../../../../core/services/contrast_service.dart';
 
 /// โปรไฟล์ผู้ใช้ปัจจุบัน + สถานะการเชื่อมต่อเรียลไทม์ + ปุ่มออกจากระบบ
@@ -84,6 +85,11 @@ class ProfilePage extends GetView<AuthController> {
                 ],
               ),
             ),
+          ),
+          const SizedBox(height: 12),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: const _PasswordCard(),
           ),
           // โหมดสาธิตไม่มี backend จริงให้เชื่อมต่อเลย — โชว์การ์ดนี้จะขึ้น "ไม่ได้เชื่อมต่อ"
           // ค้างตลอดพร้อม URL localhost ที่ไม่มีความหมายอะไรกับคนมาลองเดโมสาธารณะ
@@ -175,6 +181,32 @@ class ProfilePage extends GetView<AuthController> {
         ],
       );
     });
+  }
+}
+
+/// การ์ดเปลี่ยนรหัสผ่านของตัวเอง — อยู่หน้านี้เพราะทุกบทบาทเข้าถึงได้
+class _PasswordCard extends StatelessWidget {
+  const _PasswordCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SectionHeader(
+            title: 'auth_password_label'.tr,
+            subtitle: 'auth_change_password_hint'.tr,
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: PasswordDialog.changeOwn,
+            icon: const Icon(Icons.key_rounded, size: 18),
+            label: Text('auth_change_password'.tr),
+          ),
+        ],
+      ),
+    );
   }
 }
 

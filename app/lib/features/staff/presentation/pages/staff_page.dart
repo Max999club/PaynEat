@@ -6,12 +6,14 @@ import 'package:get/get.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../../core/widgets/status_chip.dart';
 import '../../../auth/domain/entities/user.dart';
+import '../../../auth/presentation/widgets/password_dialog.dart';
 import '../controllers/staff_controller.dart';
 
-/// จัดการพนักงาน — เพิ่มบัญชี เปลี่ยนบทบาท ปิด/เปิดการใช้งาน
+/// จัดการพนักงาน — เพิ่มบัญชี ตั้งรหัสผ่านใหม่ เปลี่ยนบทบาท ปิด/เปิดการใช้งาน
 class StaffPage extends GetView<StaffController> {
   const StaffPage({super.key});
 
@@ -229,6 +231,21 @@ class _StaffRow extends GetView<StaffController> {
 
   final User user;
 
+  Future<void> _resetPassword() async {
+    final saved = await Get.dialog<bool>(
+      PasswordDialog(
+        title: 'staff_reset_password'.tr,
+        username: user.username,
+        onSubmit: (_, password) => controller.resetPassword(user, password),
+      ),
+    );
+    if (saved ?? false) {
+      AppDialogs.success(
+        'staff_reset_password_success'.trParams({'name': user.name}),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final color = StaffPage.roleColor(user.role);
@@ -299,8 +316,9 @@ class _StaffRow extends GetView<StaffController> {
               ],
             ),
           ),
-          // แถวของบัญชีตัวเอง: ไม่มีเมนูให้กดลดสิทธิ์/ปิด/ลบตัวเองพลาด แสดงป้าย "คุณ" แทน
-          if (isSelf)
+          // แถวของบัญชีตัวเอง: ไม่มีเมนูให้กดลดสิทธิ์/ปิด/ลบตัวเองพลาด แสดงป้าย "คุณ"
+          // กับปุ่มเปลี่ยนรหัสผ่านของตัวเองแทน
+          if (isSelf) ...[
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: StatusChip(
@@ -308,13 +326,20 @@ class _StaffRow extends GetView<StaffController> {
                 color: AppColors.primary,
                 dense: true,
               ),
-            )
-          else if (controller.canManage(user))
+            ),
+            IconButton(
+              tooltip: 'auth_change_password'.tr,
+              icon: const Icon(Icons.key_rounded, size: 20),
+              onPressed: PasswordDialog.changeOwn,
+            ),
+          ] else if (controller.canManage(user))
             PopupMenuButton<String>(
               tooltip: 'staff_actions_tooltip'.tr,
               icon: const Icon(Icons.more_vert_rounded, size: 20),
               onSelected: (value) {
                 switch (value) {
+                  case 'password':
+                    _resetPassword();
                   case 'toggle':
                     controller.toggleActive(user);
                   case 'delete':
@@ -324,6 +349,11 @@ class _StaffRow extends GetView<StaffController> {
                 }
               },
               itemBuilder: (context) => [
+                PopupMenuItem(
+                  value: 'password',
+                  child: Text('staff_reset_password'.tr),
+                ),
+                const PopupMenuDivider(),
                 ...controller.assignableRoles
                     .where((role) => role != user.role)
                     .map(

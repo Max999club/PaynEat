@@ -24,7 +24,7 @@
   <img alt="Node.js" src="https://img.shields.io/badge/Node.js-22-339933?logo=node.js&logoColor=white">
   <img alt="Express" src="https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white">
   <img alt="SQLite" src="https://img.shields.io/badge/SQLite-3-003B57?logo=sqlite&logoColor=white">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-1299%20passing-2F9E44">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-1305%20passing-2F9E44">
   <a href="LICENSE"><img alt="License: Apache 2.0" src="https://img.shields.io/badge/License-Apache%202.0-blue.svg"></a>
 </p>
 
@@ -32,7 +32,7 @@
 a Flutter client (mobile / tablet / web from one codebase, structured with Clean Architecture + GetX) communicating
 with a Node.js REST + WebSocket backend. It covers the complete floor-to-cash workflow — table map, order taking with
 modifiers, live kitchen display, split payments, receipts, and management dashboards — with role-based access
-control and 1299 automated tests.
+control and 1305 automated tests.
 
 > 👤 **Created and maintained by [SuruchBoss](https://github.com/SuruchBoss)** — forks and derivative works are
 > welcome, provided that the [`NOTICE`](NOTICE) file is retained as required by the Apache License 2.0. Contact:
@@ -731,6 +731,11 @@ In demo mode, the login page provides a demo-account chip for every role; **a si
     → every screen turns dark at once and stays dark after reopening the app (stored per device, not per account); it works together
     with high contrast (see `docs/DECISIONS.md` #105, #106)
 
+33. **Choose your own password** → log in as `waiter1` → **Profile** → **Change password** → enter the current password and the new
+    one twice → **Save password** → log out and back in with the new password → log in as `admin` → **Staff** → the ⋮ menu of
+    `waiter1` → **Set a new password** (the old one is not needed) → `waiter1` can log in with the password the admin set. Your own
+    row has a key button that opens the same dialog as the Profile page (see `docs/DECISIONS.md` #107)
+
 **Business rules you can try**
 
 - **Real-shop install** (Option E) → log in as `admin` / `admin123` → rejected (no demo accounts) · **Settings** has no scale
@@ -756,6 +761,8 @@ In demo mode, the login page provides a demo-account chip for every role; **a si
   deactivation, but only after a confirmation dialog that describes the effect. Deleting `cashier` (which has already
   opened a shift) is refused with a request to deactivate the account instead, so financial history still shows who
   performed each action (a direct API call returns 409)
+- **Passwords** → a wrong current password changes nothing and the dialog stays open · fewer than 6 characters, Thai letters or
+  spaces, or two entries that differ → cannot be saved, with the reason under the field (see `docs/DECISIONS.md` #107)
 - Log in as `manager` → **Staff** → the list holds only waiter, kitchen and cashier accounts that share a branch with the
   manager (no admin or manager accounts) → the ⋮ menu offers only those three roles and no delete, and **Add staff** offers
   only those three roles too. Resetting the password of, deactivating or changing the role of a manager or admin is for
@@ -929,8 +936,8 @@ In demo mode, the login page provides a demo-account chip for every role; **a si
 ### 🧪 Running the tests
 
 ```bash
-cd backend && npm test      # 594 cases — including a 17-step end-to-end walkthrough
-cd app && flutter test      # 645 cases — domain / controller / widget
+cd backend && npm test      # 595 cases — including a 17-step end-to-end walkthrough
+cd app && flutter test      # 650 cases — domain / controller / widget
 cd app && flutter test test_e2e   # 60 cases — the real app talking to the real backend (run npm ci in backend first)
 ```
 
@@ -1148,6 +1155,8 @@ cd app && flutter test test_e2e   # 60 cases — the real app talking to the rea
   with an **Export CSV** button for each report type (sales summary/top items/sales by day) for the
   selected date range (web only — see `docs/tickets/12-report-export.md`). Files include a
   UTF-8 BOM, so Thai text opens correctly in Excel, both in Demo Mode and with the real backend (#45)
+- **Set a new password for staff** from the ⋮ menu on the Staff page, without the old one (managers: waiter, kitchen and cashier
+  accounts only); each reset is recorded in the audit log (see `docs/DECISIONS.md` #107)
 - **Daily summary e-mail** — set the recipients (several allowed) and a send time in Settings; the server e-mails that day's figures as
   easy-to-read plain text every day (net sales, bills, payment methods, VAT, top 5 items — the same numbers as the report). If the shop PC
   is off at that time it sends once it is back before midnight, retries every 15 minutes after a failure, and has a test button
@@ -1265,6 +1274,7 @@ cd app && flutter test test_e2e   # 60 cases — the real app talking to the rea
 - **Pending-sync badge** — if the connection drops while items are being added to an order, an AppBar badge shows
   how many items are queued; they are sent automatically when the connection is restored, with no further action
   required (detailed scope in `docs/DECISIONS.md` #13)
+- **Change your own password** on the **Profile** page, in every role; the current password is required (see `docs/DECISIONS.md` #107)
 - **High-contrast mode**, enabled from the **Profile** page so that every role can access it — intended for screens
   in direct sunlight, kitchen screens exposed to steam, and tablets with smudged screens. Every text
   token moves from AA (4.5:1) to AAA (7:1) and card borders from 1.24:1 to 4.10:1. Hues and
@@ -1657,13 +1667,13 @@ All endpoints share the same response format:
 ## 🧪 Testing
 
 ```bash
-cd backend && npm test      # 594 cases
-cd app && flutter test      # 645 cases
+cd backend && npm test      # 595 cases
+cd app && flutter test      # 650 cases
 cd app && flutter test test_e2e   # 60 cases (run npm ci in backend first)
 node --test scripts/android-version.test.mjs   # 3 cases — the Google Play build's versionCode (not in the badge)
 ```
 
-The badge counts the backend and app tests (594 + 645 + 60). The `android-version.mjs` script tests verify that a `vX.Y.Z` tag always
+The badge counts the backend and app tests (595 + 650 + 60). The `android-version.mjs` script tests verify that a `vX.Y.Z` tag always
 produces a higher `versionCode` and that a malformed or out-of-range tag fails with a reason; the `android-release.yml` workflow runs them
 before every build (see `docs/DECISIONS.md` #75)
 
@@ -1734,7 +1744,7 @@ images from the production Dockerfiles whenever `main` changes (and on every PR 
 and the web app returns 200. Only then are the images uploaded as the `demo` release for Option D. The job ensures that a broken
 Dockerfile cannot go unnoticed (see `docs/DECISIONS.md` #63, #65)
 
-**Backend (594 cases)** — `node:test` + `supertest`, run over real HTTP against an isolated test database.
+**Backend (595 cases)** — `node:test` + `supertest`, run over real HTTP against an isolated test database.
 The central test is `tests/order-flow.test.js`, which covers the entire floor-to-cash path in 17 steps:
 
 > Select a table → open an order with modifiers → verify the total → the table becomes occupied →
@@ -1884,6 +1894,7 @@ confirms that the recipient and send time can be set (off at 23:00 by default), 
 cannot change them, the test button answers 400 without a recipient and 403 for a cashier and sends text with sales, payment methods and
 top items, the scheduler sends once a day after the set time, nothing is sent without a recipient, and a failed send waits 15 minutes
 before retrying (see `docs/DECISIONS.md` #105).
+`users.test.js` gains 1 case: changing your own password needs the correct current one, and the old password stops working (#107).
 
 `production-defaults.test.js` (13 cases) checks the production defaults (T19, `docs/DECISIONS.md` #83):
 - with `NODE_ENV=production`, the server refuses to start when `JWT_SECRET` is a sample value from the repository or
@@ -2099,7 +2110,7 @@ creating and editing a customer / searching by phone leaving no name, phone, e-m
 or token in the log, malformed JSON containing a password returning 400 (previously 500) without exposing the body, and no
 table QR token in the log (see `docs/DECISIONS.md` #68)
 
-**Flutter (645 cases)** — organized into 3 levels:
+**Flutter (650 cases)** — organized into 3 levels:
 
 | Level | File | What it tests |
 |---|---|---|
@@ -2140,6 +2151,7 @@ table QR token in the log (see `docs/DECISIONS.md` #68)
 | Controller | `ingredients_controller_test.dart` | The ingredients page is read-only when connected to the ERP, an unreadable mode keeps the last value, the "low stock" filter is cleared in connected mode, item codes are sent in capitals and an edit sends null to clear one (ticket 25) |
 | Controller | `staff_controller_test.dart` | Filtering staff by role, counting by role; a manager can assign only waiter/cashier/kitchen, has no menu on manager/admin accounts and cannot delete, while admin manages every role (T22) |
 | Widget | `staff_page_permissions_test.dart` | The staff page for a manager: the ⋮ menu only on staff rows, no delete, no promote to manager/admin, and no admin filter chip; admin sees the menu on every row but their own, with delete (T22) |
+| Widget | `password_dialog_test.dart` | Changing your own password from the Profile page and your own Staff row, setting one for staff from the ⋮ menu, and never sending a password that is too short, has Thai letters or spaces, or does not match its confirmation (`docs/DECISIONS.md` #107) |
 | Controller | `order_detail_controller_test.dart` | Order management permissions, moving item status forward |
 | Controller | `dashboard_controller_test.dart` | Loading today's sales summary + live counters |
 | Controller | `report_controller_test.dart` | Selecting a report date range, silently swallowing topItems/dailySales errors |
@@ -2401,6 +2413,8 @@ Completed work, planned work, and known limitations, with the reasoning for each
   (see `docs/DECISIONS.md` #105)
 - [x] **Dark mode (Max999club fork)** — switched on the Profile page, stored per device, passes the contrast tests in standard and
   high-contrast modes (see `docs/DECISIONS.md` #106)
+- [x] **Change-password button (Max999club fork)** — everyone changes their own password on the Profile page, and admins/managers set new
+  ones for staff on the Staff page (see `docs/DECISIONS.md` #107)
 - [ ] **A Windows installer for real shops (ticket 34)** — one file the owner installs without IT help, with no Docker or Node to
   install and no demo password or secret; the system starts with the computer and every tablet in the shop opens the same address
   straight away (see `docs/DECISIONS.md` #99)

@@ -39,6 +39,8 @@ const Map<String, String> staffTranslationsTh = {
   'staff_deactivate_title': 'ปิดการใช้งานบัญชี',
   'staff_deactivate_confirm':
       '@name จะล็อกอินไม่ได้จนกว่าจะเปิดการใช้งานอีกครั้ง ต้องการปิดใช่หรือไม่?',
+  'staff_reset_password': 'ตั้งรหัสผ่านใหม่',
+  'staff_reset_password_success': 'ตั้งรหัสผ่านใหม่ให้ @name แล้ว',
 };
 
 const Map<String, String> staffTranslationsEn = {
@@ -78,6 +80,8 @@ const Map<String, String> staffTranslationsEn = {
   'staff_deactivate_title': 'Deactivate account',
   'staff_deactivate_confirm':
       "@name won't be able to sign in until the account is activated again. Deactivate?",
+  'staff_reset_password': 'Set a new password',
+  'staff_reset_password_success': 'New password set for @name',
 };
 
 const Map<String, String> staffTranslationsKo = {
@@ -114,4 +118,6 @@ const Map<String, String> staffTranslationsKo = {
   'staff_change_role_button': '역할 변경',
   'staff_deactivate_title': '계정 사용 중지',
   'staff_deactivate_confirm': '@name 님은 다시 사용 재개할 때까지 로그인할 수 없습니다. 사용 중지할까요?',
+  'staff_reset_password': '새 비밀번호 설정',
+  'staff_reset_password_success': '@name 님의 새 비밀번호를 설정했습니다',
 };
