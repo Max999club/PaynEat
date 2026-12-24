@@ -43,10 +43,10 @@ class DemoAuthDataSource implements AuthRemoteDataSource {
       _delayed(() => UserModel.fromJson(_store.profile(_token)));
 
   @override
-  Future<void> changePassword(
-    String currentPassword,
-    String newPassword,
-  ) async {}
+  Future<void> changePassword(String currentPassword, String newPassword) =>
+      _delayed(
+        () => _store.changePassword(_token, currentPassword, newPassword),
+      );
 
   /// ใช้หา id ของผู้ใช้ปัจจุบันตอนสร้างออเดอร์/รับเงิน
   int? get currentUserId => int.tryParse(_token?.split('-').last ?? '');

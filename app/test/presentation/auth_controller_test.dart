@@ -11,6 +11,7 @@ import 'package:payneat_pos/features/auth/domain/entities/branch.dart';
 import 'package:payneat_pos/features/auth/domain/entities/login_result.dart';
 import 'package:payneat_pos/features/auth/domain/entities/user.dart';
 import 'package:payneat_pos/features/auth/domain/repositories/auth_repository.dart';
+import 'package:payneat_pos/features/auth/domain/usecases/change_password_usecase.dart';
 import 'package:payneat_pos/features/auth/domain/usecases/get_my_branches_usecase.dart';
 import 'package:payneat_pos/features/auth/domain/usecases/get_profile_usecase.dart';
 import 'package:payneat_pos/features/auth/domain/usecases/login_usecase.dart';
@@ -80,6 +81,7 @@ void main() {
       getMyBranchesUseCase: GetMyBranchesUseCase(repository),
       getProfileUseCase: GetProfileUseCase(repository),
       logoutUseCase: LogoutUseCase(repository),
+      changePasswordUseCase: ChangePasswordUseCase(repository),
       repository: repository,
       session: session,
     );

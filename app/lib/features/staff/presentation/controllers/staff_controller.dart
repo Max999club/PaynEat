@@ -16,17 +16,20 @@ class StaffController extends GetxController {
     required CreateStaffUseCase createStaff,
     required UpdateStaffUseCase updateStaff,
     required DeleteStaffUseCase deleteStaff,
+    required ResetStaffPasswordUseCase resetPassword,
     required SessionService session,
   }) : _getStaff = getStaff,
        _createStaff = createStaff,
        _updateStaff = updateStaff,
        _deleteStaff = deleteStaff,
+       _resetPassword = resetPassword,
        _session = session;
 
   final GetStaffUseCase _getStaff;
   final CreateStaffUseCase _createStaff;
   final UpdateStaffUseCase _updateStaff;
   final DeleteStaffUseCase _deleteStaff;
+  final ResetStaffPasswordUseCase _resetPassword;
   final SessionService _session;
 
   final RxList<User> staff = <User>[].obs;
@@ -172,6 +175,17 @@ class StaffController extends GetxController {
         load();
       },
       onFailure: (failure) => AppDialogs.error(failure.message),
+    );
+  }
+
+  /// ตั้งรหัสผ่านใหม่ให้พนักงานคนอื่น — คืน null เมื่อสำเร็จ หรือข้อความผิดพลาด
+  Future<String?> resetPassword(User user, String password) async {
+    final result = await _resetPassword(
+      ResetStaffPasswordParams(id: user.id, password: password),
+    );
+    return result.fold(
+      onSuccess: (_) => null,
+      onFailure: (failure) => failure.message,
     );
   }
 

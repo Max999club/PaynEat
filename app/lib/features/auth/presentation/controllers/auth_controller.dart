@@ -12,6 +12,7 @@ import '../../domain/entities/branch.dart';
 import '../../domain/entities/login_result.dart';
 import '../../domain/entities/user.dart';
 import '../../domain/repositories/auth_repository.dart';
+import '../../domain/usecases/change_password_usecase.dart';
 import '../../domain/usecases/get_my_branches_usecase.dart';
 import '../../domain/usecases/get_profile_usecase.dart';
 import '../../domain/usecases/login_usecase.dart';
@@ -28,6 +29,7 @@ class AuthController extends GetxController {
     required GetMyBranchesUseCase getMyBranchesUseCase,
     required GetProfileUseCase getProfileUseCase,
     required LogoutUseCase logoutUseCase,
+    required ChangePasswordUseCase changePasswordUseCase,
     required AuthRepository repository,
     required SessionService session,
   }) : _login = loginUseCase,
@@ -35,6 +37,7 @@ class AuthController extends GetxController {
        _getMyBranches = getMyBranchesUseCase,
        _getProfile = getProfileUseCase,
        _logout = logoutUseCase,
+       _changePassword = changePasswordUseCase,
        _repository = repository,
        _session = session;
 
@@ -43,6 +46,7 @@ class AuthController extends GetxController {
   final GetMyBranchesUseCase _getMyBranches;
   final GetProfileUseCase _getProfile;
   final LogoutUseCase _logout;
+  final ChangePasswordUseCase _changePassword;
   final AuthRepository _repository;
   final SessionService _session;
 
@@ -201,6 +205,23 @@ class AuthController extends GetxController {
         );
       },
       onFailure: (failure) => AppDialogs.error(failure.message),
+    );
+  }
+
+  /// เปลี่ยนรหัสผ่านของบัญชีที่ล็อกอินอยู่ — คืน null เมื่อสำเร็จ หรือข้อความผิดพลาด
+  Future<String?> changePassword(
+    String currentPassword,
+    String newPassword,
+  ) async {
+    final result = await _changePassword(
+      ChangePasswordParams(
+        currentPassword: currentPassword,
+        newPassword: newPassword,
+      ),
+    );
+    return result.fold(
+      onSuccess: (_) => null,
+      onFailure: (failure) => failure.message,
     );
   }
 

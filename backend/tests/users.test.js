@@ -98,6 +98,29 @@ test('POST /users/:id/reset-password — เปลี่ยนรหัสผ่
   assert.ok(loginRes.token);
 });
 
+test('POST /auth/change-password — ต้องใส่รหัสปัจจุบันให้ถูก แล้วล็อกอินด้วยรหัสใหม่ได้ รหัสเดิมใช้ไม่ได้', async () => {
+  const admin = await login('admin', 'admin123');
+  const username = uniqueUsername('ownpw');
+  await post('/api/v1/users', admin.token, {
+    name: 'เปลี่ยนรหัสเอง',
+    username,
+    password: 'oldpassword',
+    role: 'waiter',
+  });
+  const { token } = await login(username, 'oldpassword');
+  const change = (currentPassword, newPassword) =>
+    post('/api/v1/auth/change-password', token, { currentPassword, newPassword });
+
+  assert.equal((await change('wrongpassword', 'newpassword')).status, 400);
+  assert.equal((await change('oldpassword', '12345')).status, 422);
+  assert.ok((await login(username, 'oldpassword')).token);
+
+  assert.ok((await change('oldpassword', 'newpassword')).ok);
+  assert.ok((await login(username, 'newpassword')).token);
+  const old = await api().post('/api/v1/auth/login').send({ username, password: 'oldpassword' });
+  assert.equal(old.status, 401);
+});
+
 test('DELETE /users/:id — ผู้จัดการลบพนักงานไม่ได้ (สงวนไว้เฉพาะ admin)', async () => {
   const manager = await login('manager', 'manager123');
   const created = await post('/api/v1/users', manager.token, {

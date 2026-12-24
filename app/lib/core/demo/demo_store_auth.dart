@@ -38,6 +38,22 @@ extension DemoStoreAuth on DemoStore {
     return _publicUser(user);
   }
 
+  /// mirror ของ auth.service.js#changePassword — ต้องใส่รหัสผ่านปัจจุบันให้ถูกก่อน
+  void changePassword(
+    String? token,
+    String currentPassword,
+    String newPassword,
+  ) {
+    final user = _findUser(profile(token)['id'] as int);
+    if (user['password'] != currentPassword) {
+      throw ApiException(
+        message: 'auth_current_password_wrong'.tr,
+        statusCode: 400,
+      );
+    }
+    user['password'] = newPassword;
+  }
+
   /// mirror ของ user.service.js (T22 #86) — ผู้จัดการจัดการได้เฉพาะเสิร์ฟ/แคชเชียร์/ครัว บัญชีผู้จัดการและแอดมินเป็นของแอดมิน
   /// โหมดสาธิตมีสาขาเดียว จึงเหลือแค่กฎเรื่องบทบาท (backend ตรวจสาขาด้วย)
   String? _actorRole(int? actorId) =>

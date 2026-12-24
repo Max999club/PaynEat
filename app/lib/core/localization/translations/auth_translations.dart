@@ -45,6 +45,23 @@ const Map<String, String> authTranslationsTh = {
   'branch_current_label': 'สาขาปัจจุบัน',
   'branch_switch_action': 'สลับสาขา',
   'auth_demo_account_tooltip': 'เข้าสู่ระบบเป็น @username',
+  'auth_change_password': 'เปลี่ยนรหัสผ่าน',
+  'auth_change_password_hint':
+      'ตั้งรหัสผ่านของบัญชีนี้เอง ต้องใส่รหัสผ่านปัจจุบันก่อน',
+  'auth_current_password_label': 'รหัสผ่านปัจจุบัน',
+  'auth_new_password_label': 'รหัสผ่านใหม่',
+  'auth_new_password_helper': 'ตัวอังกฤษหรือตัวเลข อย่างน้อย 6 ตัว',
+  'auth_confirm_password_label': 'พิมพ์รหัสผ่านใหม่อีกครั้ง',
+  'auth_show_password': 'แสดงรหัสผ่าน',
+  'auth_save_password': 'บันทึกรหัสผ่าน',
+  'auth_change_password_success':
+      'เปลี่ยนรหัสผ่านแล้ว ครั้งหน้าเข้าสู่ระบบด้วยรหัสใหม่',
+  'auth_new_password_min_length': 'รหัสผ่านต้องมีอย่างน้อย 6 ตัว',
+  'auth_new_password_max_length': 'รหัสผ่านยาวได้ไม่เกิน 72 ตัว',
+  'auth_new_password_charset':
+      'ใช้ได้เฉพาะตัวอังกฤษ ตัวเลข และสัญลักษณ์ ห้ามเว้นวรรค ลองเช็กว่าแป้นพิมพ์เป็นภาษาอังกฤษอยู่',
+  'auth_confirm_password_mismatch': 'รหัสผ่านสองช่องไม่ตรงกัน',
+  'auth_current_password_wrong': 'รหัสผ่านปัจจุบันไม่ถูกต้อง',
 };
 
 const Map<String, String> authTranslationsEn = {
@@ -95,6 +112,23 @@ const Map<String, String> authTranslationsEn = {
   'branch_current_label': 'Current branch',
   'branch_switch_action': 'Switch branch',
   'auth_demo_account_tooltip': 'Sign in as @username',
+  'auth_change_password': 'Change password',
+  'auth_change_password_hint':
+      'Choose your own password for this account. You need the current one first',
+  'auth_current_password_label': 'Current password',
+  'auth_new_password_label': 'New password',
+  'auth_new_password_helper': 'English letters or numbers, at least 6',
+  'auth_confirm_password_label': 'Type the new password again',
+  'auth_show_password': 'Show password',
+  'auth_save_password': 'Save password',
+  'auth_change_password_success':
+      'Password changed. Use the new one next time you log in',
+  'auth_new_password_min_length': 'The password needs at least 6 characters',
+  'auth_new_password_max_length': 'The password can have at most 72 characters',
+  'auth_new_password_charset':
+      'Use English letters, numbers and symbols only, with no spaces. Check that the keyboard is set to English',
+  'auth_confirm_password_mismatch': 'The two passwords do not match',
+  'auth_current_password_wrong': 'The current password is incorrect',
 };
 
 const Map<String, String> authTranslationsKo = {
@@ -136,4 +170,19 @@ const Map<String, String> authTranslationsKo = {
   'branch_current_label': '현재 지점',
   'branch_switch_action': '지점 전환',
   'auth_demo_account_tooltip': '@username(으)로 로그인',
+  'auth_change_password': '비밀번호 변경',
+  'auth_change_password_hint': '이 계정의 비밀번호를 직접 설정합니다. 현재 비밀번호가 필요합니다',
+  'auth_current_password_label': '현재 비밀번호',
+  'auth_new_password_label': '새 비밀번호',
+  'auth_new_password_helper': '영문 또는 숫자 6자 이상',
+  'auth_confirm_password_label': '새 비밀번호 다시 입력',
+  'auth_show_password': '비밀번호 표시',
+  'auth_save_password': '비밀번호 저장',
+  'auth_change_password_success': '비밀번호를 변경했습니다. 다음 로그인부터 새 비밀번호를 사용하세요',
+  'auth_new_password_min_length': '비밀번호는 6자 이상이어야 합니다',
+  'auth_new_password_max_length': '비밀번호는 72자까지 사용할 수 있습니다',
+  'auth_new_password_charset':
+      '영문, 숫자, 기호만 사용할 수 있으며 공백은 사용할 수 없습니다. 키보드가 영문인지 확인하세요',
+  'auth_confirm_password_mismatch': '두 비밀번호가 일치하지 않습니다',
+  'auth_current_password_wrong': '현재 비밀번호가 올바르지 않습니다',
 };

@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 
 import '../../../core/services/session_service.dart';
 import '../../../features/auth/domain/repositories/auth_repository.dart';
+import '../../../features/auth/domain/usecases/change_password_usecase.dart';
 import '../../../features/auth/domain/usecases/get_my_branches_usecase.dart';
 import '../../../features/auth/domain/usecases/get_profile_usecase.dart';
 import '../../../features/auth/domain/usecases/login_usecase.dart';
@@ -22,6 +23,7 @@ void bindGlobalControllers() {
       getMyBranchesUseCase: Get.find<GetMyBranchesUseCase>(),
       getProfileUseCase: Get.find<GetProfileUseCase>(),
       logoutUseCase: Get.find<LogoutUseCase>(),
+      changePasswordUseCase: Get.find<ChangePasswordUseCase>(),
       repository: Get.find<AuthRepository>(),
       session: Get.find<SessionService>(),
     ),

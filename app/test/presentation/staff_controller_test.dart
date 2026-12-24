@@ -49,6 +49,7 @@ void main() {
       createStaff: CreateStaffUseCase(repository),
       updateStaff: UpdateStaffUseCase(repository),
       deleteStaff: DeleteStaffUseCase(repository),
+      resetPassword: ResetStaffPasswordUseCase(repository),
       session: session,
     );
   });

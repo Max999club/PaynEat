@@ -45,6 +45,25 @@ void main() {
       );
     });
 
+    test(
+      'เปลี่ยนรหัสผ่านต้องใส่รหัสปัจจุบันถูก แล้วใช้รหัสใหม่แทนรหัสเดิม',
+      () {
+        final token = store.login('waiter1', 'waiter123')['token'] as String;
+
+        expect(
+          () => store.changePassword(token, 'ผิดแน่นอน', 'myshop99'),
+          throwsA(isA<ApiException>()),
+        );
+        store.changePassword(token, 'waiter123', 'myshop99');
+
+        expect(store.login('waiter1', 'myshop99')['token'], token);
+        expect(
+          () => store.login('waiter1', 'waiter123'),
+          throwsA(isA<ApiException>()),
+        );
+      },
+    );
+
     test('profile คืนข้อมูลตรงกับ token ที่ login ได้มา', () {
       final login = store.login('admin', 'admin123');
       final profile = store.profile(login['token'] as String);

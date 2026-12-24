@@ -194,6 +194,7 @@ class HomeBinding extends Bindings {
         createStaff: Get.find<CreateStaffUseCase>(),
         updateStaff: Get.find<UpdateStaffUseCase>(),
         deleteStaff: Get.find<DeleteStaffUseCase>(),
+        resetPassword: Get.find<ResetStaffPasswordUseCase>(),
         session: Get.find<SessionService>(),
       ),
       fenix: true,
