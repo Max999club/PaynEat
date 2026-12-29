@@ -24,7 +24,7 @@
   <img alt="Node.js" src="https://img.shields.io/badge/Node.js-22-339933?logo=node.js&logoColor=white">
   <img alt="Express" src="https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white">
   <img alt="SQLite" src="https://img.shields.io/badge/SQLite-3-003B57?logo=sqlite&logoColor=white">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-1305%20passing-2F9E44">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-1312%20passing-2F9E44">
   <a href="LICENSE"><img alt="License: Apache 2.0" src="https://img.shields.io/badge/License-Apache%202.0-blue.svg"></a>
 </p>
 
@@ -32,7 +32,7 @@
 a Flutter client (mobile / tablet / web from one codebase, structured with Clean Architecture + GetX) communicating
 with a Node.js REST + WebSocket backend. It covers the complete floor-to-cash workflow — table map, order taking with
 modifiers, live kitchen display, split payments, receipts, and management dashboards — with role-based access
-control and 1305 automated tests.
+control and 1312 automated tests.
 
 > 👤 **Created and maintained by [SuruchBoss](https://github.com/SuruchBoss)** — forks and derivative works are
 > welcome, provided that the [`NOTICE`](NOTICE) file is retained as required by the Apache License 2.0. Contact:
@@ -738,6 +738,8 @@ In demo mode, the login page provides a demo-account chip for every role; **a si
 
 **Business rules you can try**
 
+- **Refreshing the web app** (options with a server) → log in as `admin` → press F5 → still logged in, every menu item is there and the
+  status dot is green · log out and press F5 → stays on the login page (see `docs/DECISIONS.md` #108)
 - **Real-shop install** (Option E) → log in as `admin` / `admin123` → rejected (no demo accounts) · **Settings** has no scale
   or ERP sections and the language choice is Thai/English only · the menu form has no "Sold by weight" switch ·
   paste the install command again → the passwords and data are kept (nothing is regenerated)
@@ -937,7 +939,7 @@ In demo mode, the login page provides a demo-account chip for every role; **a si
 
 ```bash
 cd backend && npm test      # 595 cases — including a 17-step end-to-end walkthrough
-cd app && flutter test      # 650 cases — domain / controller / widget
+cd app && flutter test      # 657 cases — domain / controller / widget
 cd app && flutter test test_e2e   # 60 cases — the real app talking to the real backend (run npm ci in backend first)
 ```
 
@@ -1270,7 +1272,8 @@ cd app && flutter test test_e2e   # 60 cases — the real app talking to the rea
   AI assistant and Korean menus and settings (receivables and QR self-order stay) to keep screens simple — only the screens change; the code and API permissions stay
   the same, and a build without the flag shows everything again
 - Responsive UI: mobile (bottom nav) / tablet (nav rail) / web (expanded rail)
-- A realtime connection indicator that alerts staff immediately when the connection drops
+- A realtime connection indicator that alerts staff immediately when the connection drops; logging in again or refreshing the page
+  (F5) reconnects by itself with the role's full menu (see `docs/DECISIONS.md` #108)
 - **Pending-sync badge** — if the connection drops while items are being added to an order, an AppBar badge shows
   how many items are queued; they are sent automatically when the connection is restored, with no further action
   required (detailed scope in `docs/DECISIONS.md` #13)
@@ -1668,12 +1671,12 @@ All endpoints share the same response format:
 
 ```bash
 cd backend && npm test      # 595 cases
-cd app && flutter test      # 650 cases
+cd app && flutter test      # 657 cases
 cd app && flutter test test_e2e   # 60 cases (run npm ci in backend first)
 node --test scripts/android-version.test.mjs   # 3 cases — the Google Play build's versionCode (not in the badge)
 ```
 
-The badge counts the backend and app tests (595 + 650 + 60). The `android-version.mjs` script tests verify that a `vX.Y.Z` tag always
+The badge counts the backend and app tests (595 + 657 + 60). The `android-version.mjs` script tests verify that a `vX.Y.Z` tag always
 produces a higher `versionCode` and that a malformed or out-of-range tag fails with a reason; the `android-release.yml` workflow runs them
 before every build (see `docs/DECISIONS.md` #75)
 
@@ -2110,7 +2113,7 @@ creating and editing a customer / searching by phone leaving no name, phone, e-m
 or token in the log, malformed JSON containing a password returning 400 (previously 500) without exposing the body, and no
 table QR token in the log (see `docs/DECISIONS.md` #68)
 
-**Flutter (650 cases)** — organized into 3 levels:
+**Flutter (657 cases)** — organized into 3 levels:
 
 | Level | File | What it tests |
 |---|---|---|
@@ -2168,6 +2171,8 @@ table QR token in the log (see `docs/DECISIONS.md` #68)
 | Core | `destructive_labels_test.dart` | The accounts-receivable "void document" button must never share a label with the ordinary Cancel/Close buttons, in every language (the Korean edition previously used "취소" for both, next to "닫기") (see `docs/DECISIONS.md` #60) |
 | Widget | `uat_affordances_test.dart` | Readiness checks for unguided UAT: the globe button names the current language in that language and lists all 3, `StatGrid` with long captions does not overflow at 320/360/600 px and cards in a row share one height (previously 36 overflows), and table cards show a visible ⋯ button instead of relying on long-press (#62) |
 | Controller | `kitchen_controller_test.dart` | (continued) Undo after a status change sends the previous status back to the server, served items have no Undo bar, and the bar is dismissed automatically when the time expires (#64), and a failed status change (a 409 such as a closed bill) shows the reason on the kitchen screen, keeps the queue intact and offers no Undo (T04) |
+| Core | `socket_client_test.dart` | The live connection against a fake server: a new login always uses the new token, a server-side disconnect reconnects by itself, logging out does not reconnect (#108) |
+| Core | `session_middleware_test.dart` | Opening a signed-in page before the session has started goes back to the splash page; every signed-in page has the guard and public pages do not (#108) |
 | Core | `api_client_test.dart` | Every request carries `Accept-Language` for the language displayed at that moment; switching language mid-shift changes the next request (#64) |
 | Core | `korean_font_coverage_test.dart` | Also covers Korean Material strings (date/time pickers, buttons) and the Korean backend error messages in `backend/src/i18n/errorMessages.js`; this check identified 18 missing glyphs before they could render as empty boxes (#64) |
 | Core | `korean_font_coverage_test.dart` | (continued, #74) every Korean font weight must contain ≥ 2,350 syllables (KS X 1001) plus all jamo produced while typing; restoring the previous font makes the test fail (it contained only 474), and the test also covers the Korean name/address of the credit customer |
@@ -2415,6 +2420,8 @@ Completed work, planned work, and known limitations, with the reasoning for each
   high-contrast modes (see `docs/DECISIONS.md` #106)
 - [x] **Change-password button (Max999club fork)** — everyone changes their own password on the Profile page, and admins/managers set new
   ones for staff on the Staff page (see `docs/DECISIONS.md` #107)
+- [x] **Stuck Offline badge on the web (Max999club fork)** — logging in again and pressing F5 both come back online with the role's
+  full menu (see `docs/DECISIONS.md` #108)
 - [ ] **A Windows installer for real shops (ticket 34)** — one file the owner installs without IT help, with no Docker or Node to
   install and no demo password or secret; the system starts with the computer and every tablet in the shop opens the same address
   straight away (see `docs/DECISIONS.md` #99)

@@ -26,6 +26,7 @@ import '../../features/self_order/presentation/bindings/self_order_binding.dart'
 import '../../features/self_order/presentation/pages/self_order_page.dart';
 import '../../features/shift/presentation/pages/shift_page.dart';
 import 'app_routes.dart';
+import 'session_middleware.dart';
 
 /// ตารางเส้นทางของแอป — ผูก route → หน้าจอ → binding (DI เฉพาะของหน้านั้น)
 class AppPages {
@@ -39,51 +40,69 @@ class AppPages {
       page: () => const BranchSelectionPage(),
     ),
     GetPage<void>(
+      middlewares: [SessionMiddleware()],
       name: AppRoutes.home,
       page: () => const HomePage(),
       binding: HomeBinding(),
     ),
     GetPage<void>(
+      middlewares: [SessionMiddleware()],
       name: AppRoutes.newOrder,
       page: () => const OrderTakingPage(),
       binding: OrderTakingBinding(),
     ),
     GetPage<void>(
+      middlewares: [SessionMiddleware()],
       name: AppRoutes.orderDetail,
       page: () => const OrderDetailPage(),
       binding: OrderDetailBinding(),
     ),
     GetPage<void>(
+      middlewares: [SessionMiddleware()],
       name: AppRoutes.checkout,
       page: () => const CheckoutPage(),
       binding: CheckoutBinding(),
     ),
     GetPage<void>(
+      middlewares: [SessionMiddleware()],
       name: AppRoutes.splitBill,
       page: () => const SplitBillPage(),
       binding: SplitBillBinding(),
     ),
     GetPage<void>(
+      middlewares: [SessionMiddleware()],
       name: AppRoutes.receipt,
       page: () => const ReceiptPage(),
       binding: ReceiptBinding(),
     ),
-    GetPage<void>(name: AppRoutes.menuForm, page: () => const MenuFormPage()),
     GetPage<void>(
+      middlewares: [SessionMiddleware()],
+      name: AppRoutes.menuForm,
+      page: () => const MenuFormPage(),
+    ),
+    GetPage<void>(
+      middlewares: [SessionMiddleware()],
       name: AppRoutes.promotionForm,
       page: () => const PromotionFormPage(),
     ),
     GetPage<void>(
+      middlewares: [SessionMiddleware()],
       name: AppRoutes.ingredientForm,
       page: () => const IngredientFormPage(),
     ),
-    GetPage<void>(name: AppRoutes.shift, page: () => const ShiftPage()),
     GetPage<void>(
+      middlewares: [SessionMiddleware()],
+      name: AppRoutes.shift,
+      page: () => const ShiftPage(),
+    ),
+    GetPage<void>(
+      middlewares: [SessionMiddleware()],
       name: AppRoutes.customerDetail,
       page: () => const CustomerDetailPage(),
       binding: CustomerDetailBinding(),
     ),
     GetPage<void>(
+      middlewares: [SessionMiddleware()],
       name: AppRoutes.customerStatement,
       page: () => const CustomerStatementPage(),
       binding: CustomerStatementBinding(),
