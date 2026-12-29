@@ -21,7 +21,7 @@
   <img alt="Node.js" src="https://img.shields.io/badge/Node.js-22-339933?logo=node.js&logoColor=white">
   <img alt="Express" src="https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white">
   <img alt="SQLite" src="https://img.shields.io/badge/SQLite-3-003B57?logo=sqlite&logoColor=white">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-1305%20passing-2F9E44">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-1312%20passing-2F9E44">
   <a href="LICENSE"><img alt="License: Apache 2.0" src="https://img.shields.io/badge/License-Apache%202.0-blue.svg"></a>
 </p>
 
@@ -29,7 +29,7 @@
 a Flutter client (mobile / tablet / web from one codebase, structured with Clean Architecture + GetX) communicating
 with a Node.js REST + WebSocket backend. It covers the complete floor-to-cash workflow — table map, order taking with
 modifiers, live kitchen display, split payments, receipts, and management dashboards — with role-based access
-control and 1305 automated tests.
+control and 1312 automated tests.
 
 > 👤 **พัฒนาและดูแลโดย [SuruchBoss](https://github.com/SuruchBoss)** — การ fork หรือนำโปรเจกต์นี้ไปต่อยอดทำได้
 > โดยต้องคงไฟล์ [`NOTICE`](NOTICE) ไว้ตามเงื่อนไขของ Apache License 2.0 · ติดต่อผู้พัฒนาได้ทาง
@@ -690,6 +690,8 @@ tag `vX.Y.Z` (ดู [`docs/store/README.md`](docs/store/README.md)) ขณะ�
 
 **กฎทางธุรกิจที่ทดลองได้**
 
+- **รีเฟรชหน้าเว็บ** (ทางเลือกที่มีเซิร์ฟเวอร์) → เข้าสู่ระบบ `admin` → กด F5 → ยังเข้าสู่ระบบอยู่ เมนูครบทุกหัวข้อ และจุดสถานะเป็นสีเขียว ·
+  ออกจากระบบแล้วกด F5 → อยู่ที่หน้าเข้าสู่ระบบ (ดู `docs/DECISIONS.md` #108)
 - **ตั้งรหัสผ่าน** → ใส่รหัสปัจจุบันผิด → ไม่เปลี่ยน และกล่องยังเปิดอยู่ให้แก้ · รหัสสั้นกว่า 6 ตัว มีตัวอักษรไทยหรือเว้นวรรค
   หรือพิมพ์สองช่องไม่ตรงกัน → บันทึกไม่ได้ พร้อมบอกเหตุผลใต้ช่อง (ดู `docs/DECISIONS.md` #107)
 - **ชุดร้านจริง** (ทางเลือก E) → เข้าสู่ระบบด้วย `admin` / `admin123` → ถูกปฏิเสธ (ไม่มีบัญชีเดโม) · หน้า **ตั้งค่า** ไม่มีหัวข้อตาชั่งและการเชื่อม ERP
@@ -850,7 +852,7 @@ tag `vX.Y.Z` (ดู [`docs/store/README.md`](docs/store/README.md)) ขณะ�
 
 ```bash
 cd backend && npm test      # 595 เคส — รวมเทสต์ที่ไล่เส้นทางทั้งร้าน 17 ขั้น
-cd app && flutter test      # 650 เคส — domain / controller / widget
+cd app && flutter test      # 657 เคส — domain / controller / widget
 cd app && flutter test test_e2e   # 60 เคส — แอปจริงคุยกับ backend จริง (ต้อง npm ci ใน backend ก่อน)
 ```
 
@@ -1121,7 +1123,8 @@ cd app && flutter test test_e2e   # 60 เคส — แอปจริงคุ
 - **โหมดร้านอาหารทั่วไป** (`SIMPLE_SHOP=true` ตอน build เว็บ) ซ่อนเมนูและหัวข้อตั้งค่าของตาชั่ง หลายสาขา ERP ผู้ช่วย AI และภาษาเกาหลี (ลูกหนี้/ค้างจ่ายและ QR สั่งเองยังอยู่)
   เพื่อให้จอไม่รก — ซ่อนแค่หน้าจอ โค้ดและสิทธิ์ฝั่ง API ยังเหมือนเดิม build ใหม่โดยไม่ใส่ค่านี้ก็กลับมาครบ
 - UI ปรับตามขนาดจอ: มือถือ (แถบล่าง) / แท็บเล็ต (rail) / เว็บ (rail แบบขยาย)
-- ไฟสถานะการเชื่อมต่อแบบเรียลไทม์ แจ้งพนักงานทันทีเมื่อการเชื่อมต่อขาด
+- ไฟสถานะการเชื่อมต่อแบบเรียลไทม์ แจ้งพนักงานทันทีเมื่อการเชื่อมต่อขาด เข้าสู่ระบบใหม่หรือรีเฟรชหน้า (F5) แล้วเชื่อมต่อกลับเอง
+  พร้อมเมนูครบตามบทบาท (ดู `docs/DECISIONS.md` #108)
 - **แสดงจำนวนรายการที่รอ sync** เมื่อการเชื่อมต่อขาดขณะสั่งอาหารเพิ่ม (badge บน AppBar) และส่งขึ้นระบบ
   อัตโนมัติเมื่อการเชื่อมต่อกลับมา โดยไม่ต้องดำเนินการเพิ่ม (ดูขอบเขตโดยละเอียดใน `docs/DECISIONS.md` #13)
 - **เปลี่ยนรหัสผ่านของตัวเอง** ได้ทุกบทบาทที่หน้า **บัญชี** โดยต้องใส่รหัสปัจจุบันก่อน (ดู `docs/DECISIONS.md` #107)
@@ -1494,12 +1497,12 @@ _unsubscribers.add(socket.on(SocketEvents.kitchenTicket, (_) => load()));
 
 ```bash
 cd backend && npm test      # 595 เคส
-cd app && flutter test      # 650 เคส
+cd app && flutter test      # 657 เคส
 cd app && flutter test test_e2e   # 60 เคส (ต้อง npm ci ใน backend ก่อน)
 node --test scripts/android-version.test.mjs   # 3 เคส — versionCode ของ build Google Play (ไม่นับใน badge)
 ```
 
-badge นับเฉพาะเทสต์ของ backend และแอป (595 + 650 + 60) ส่วนเทสต์ของสคริปต์ `android-version.mjs` ตรวจว่า tag `vX.Y.Z` ให้ค่า `versionCode` ที่เพิ่มขึ้นเสมอ
+badge นับเฉพาะเทสต์ของ backend และแอป (595 + 657 + 60) ส่วนเทสต์ของสคริปต์ `android-version.mjs` ตรวจว่า tag `vX.Y.Z` ให้ค่า `versionCode` ที่เพิ่มขึ้นเสมอ
 และหยุดพร้อมแจ้งเหตุผลเมื่อ tag ผิดรูปแบบหรือเกินช่วง — รันก่อน build ทุกครั้งใน workflow `android-release.yml` (ดู `docs/DECISIONS.md` #75)
 
 **E2E — แอปทำงานร่วมกับ backend จริง (60 เคส)** — `app/test_e2e/` เปิด backend จริง
@@ -1857,7 +1860,7 @@ PaynEat ERP (severity ตาม status, latency `"0.231s"`, ตัด query stri
 เบอร์ อีเมล เลขผู้เสียภาษี ที่อยู่ รหัสผ่าน หรือ token ลงใน log, JSON ที่ไม่ถูกต้องซึ่งมีรหัสผ่านได้รับ 400 (เดิม 500) โดยเนื้อหา body ไม่ถูกบันทึก
 และ QR token ของโต๊ะไม่ปรากฏใน log (ดู `docs/DECISIONS.md` #68)
 
-**Flutter (650 เคส)** — แบ่งเป็น 3 ระดับ:
+**Flutter (657 เคส)** — แบ่งเป็น 3 ระดับ:
 
 | ระดับ | ไฟล์ | ทดสอบอะไร |
 |---|---|---|
@@ -1916,6 +1919,8 @@ PaynEat ERP (severity ตาม status, latency `"0.231s"`, ตัด query stri
 | Core | `destructive_labels_test.dart` | ปุ่มยกเลิกเอกสารลูกหนี้ (void) ต้องไม่ใช้คำเดียวกับปุ่ม "ยกเลิก"/"ปิด" ทั่วไปในทุกภาษา — ป้องกันกรณีฉบับเกาหลีใช้ "취소" ทั้งสองปุ่มวางข้าง "닫기" (ดู `docs/DECISIONS.md` #60) |
 | Widget | `uat_affordances_test.dart` | ประเด็นจากการตรวจก่อน UAT แบบไม่มีผู้แนะนำ: ปุ่มลูกโลกแสดงภาษาปัจจุบันด้วยชื่อของภาษานั้นและเมนูมีครบ 3 ภาษา, คำบรรยายยาวของ `StatGrid` ที่จอ 320/360/600 ไม่ล้นและการ์ดในแถวเดียวกันสูงเท่ากัน (ก่อนแก้ไขล้น 36 จุด), การ์ดโต๊ะมีปุ่ม ⋯ ที่มองเห็นได้แทนการกดค้างเพียงอย่างเดียว (ดู `docs/DECISIONS.md` #62) |
 | Controller | `kitchen_controller_test.dart` | (เพิ่มเติม) เปลี่ยนสถานะแล้วกด "เลิกทำ" จะส่งสถานะเดิมกลับไปเซิร์ฟเวอร์, รายการที่เสิร์ฟแล้วไม่มีแถบเลิกทำ, แถบหายไปเองเมื่อหมดเวลา (ดู `docs/DECISIONS.md` #64) และเดินสถานะไม่สำเร็จ (409 เช่นบิลปิดแล้ว) จอครัวแสดงเหตุผล คิวเดิมอยู่ครบและไม่มีแถบเลิกทำ (T04) |
+| Core | `socket_client_test.dart` | การเชื่อมต่อสดกับเซิร์ฟเวอร์จำลอง: เข้าสู่ระบบใหม่ใช้ token ใบใหม่เสมอ, เซิร์ฟเวอร์สั่งตัดแล้วต่อใหม่เอง, ออกจากระบบแล้วไม่ต่อกลับ (#108) |
+| Core | `session_middleware_test.dart` | เปิดหน้าหลังล็อกอินตรง ๆ ขณะเซสชันยังไม่เริ่มต้องกลับไป splash, ทุกหน้าหลังล็อกอินมีตัวกัน และหน้าสาธารณะไม่มี (#108) |
 | Core | `api_client_test.dart` | (เพิ่มเติม) ทุก request แนบ `Accept-Language` ตามภาษาที่แสดงอยู่ขณะนั้น — เมื่อสลับภาษาระหว่างกะ request ถัดไปจะเปลี่ยนตาม (ดู `docs/DECISIONS.md` #64) |
 | Core | `korean_font_coverage_test.dart` | (เพิ่มเติม) นับข้อความ Material ภาษาเกาหลี (ปฏิทิน/นาฬิกา/ปุ่ม) และข้อความ error ภาษาเกาหลีจาก `backend/src/i18n/errorMessages.js` ด้วย — ตรวจพบตัวอักษรที่ขาด 18 ตัวก่อนแสดงผลเป็นกล่องสี่เหลี่ยม (ดู `docs/DECISIONS.md` #64) |
 | Core | `korean_font_coverage_test.dart` | (เพิ่มเติม, `docs/DECISIONS.md` #74) ฟอนต์เกาหลีทุกน้ำหนักต้องมีพยางค์ ≥ 2,350 ตัว (KS X 1001) + จาโมที่ปรากฏระหว่างพิมพ์ครบ — เทสต์ล้มเมื่อใช้ฟอนต์ชุดเดิม (มีเพียง 474 ตัว) และนับชื่อ/ที่อยู่ลูกค้าเครดิตภาษาเกาหลีด้วย |
@@ -2128,6 +2133,7 @@ CI บน GitHub Actions รัน `dart format` → `flutter analyze` → `dart
 - [x] **โหมดมืด (fork Max999club)** — สลับที่หน้าบัญชี จำค่าไว้ในเครื่อง ผ่านเทสต์คอนทราสต์ทั้งแบบปกติและคอนทราสต์สูง (ดู `docs/DECISIONS.md` #106)
 - [x] **ปุ่มเปลี่ยนรหัสผ่าน (fork Max999club)** — ทุกคนเปลี่ยนรหัสของตัวเองได้ที่หน้าบัญชี และผู้ดูแลตั้งรหัสใหม่ให้พนักงานได้ที่หน้าพนักงาน
   (ดู `docs/DECISIONS.md` #107)
+- [x] **ป้ายออฟไลน์ค้างบนเว็บ (fork Max999club)** — เข้าสู่ระบบใหม่และกด F5 แล้วกลับมาออนไลน์เอง เมนูครบตามบทบาท (ดู `docs/DECISIONS.md` #108)
 - [ ] **ตัวติดตั้ง Windows สำหรับร้านจริง (ticket 34)** — ดาวน์โหลดไฟล์เดียว ติดตั้งเองโดยไม่ต้องมีคนไอที ไม่ต้องใช้ Docker หรือ Node
   ไม่มีรหัสผ่านหรือ secret ของเดโม ระบบเริ่มเองตอนเปิดเครื่อง และแท็บเล็ตทุกเครื่องในร้านเปิดที่อยู่เดียวกันได้ทันที (ดู `docs/DECISIONS.md` #99)
 - [ ] **ภาพแชร์ลิงก์และไอคอนเว็บแอปตรงกับระบบจริง** — ภาพตัวอย่างเมื่อแชร์ลิงก์ไม่มีตัวเลขที่ล้าสมัย และไอคอนเมื่อติดตั้งเว็บแอปเป็นโลโก้ PaynEat (ดู ticket 31)

@@ -2,12 +2,13 @@
 
 Current state of the Dev room (POS and ERP share one Dev room). Overwrite this file; do not append history.
 
-_Last updated: 2026-12-25 (fork Max999club/PaynEat)_
+_Last updated: 2026-12-29 (fork Max999club/PaynEat)_
 
 ## In progress
 
-- Fork `Max999club/PaynEat`: PR from `claude/project-thread-no60r0` adds the change-password screens (#107), waiting for the
-  fork owner's review. PR 1 (shop installer, hardening, daily e-mail, dark mode, #103-#106) is merged and installed at the shop.
+- Fork `Max999club/PaynEat`: PR from `claude/project-thread-dlsrqb` fixes the stuck Offline badge after a new login or F5 (#108),
+  waiting for the fork owner's review. PR 1 (#103-#106) and PR 2 (change-password screens, #107) are merged; the shop PC may not
+  have run `Update PaynEat.cmd` since PR 2.
 - Upstream POS work is still paused at the gate in `docs/DECISIONS.md` #99.
 
 ## Next step (fork)

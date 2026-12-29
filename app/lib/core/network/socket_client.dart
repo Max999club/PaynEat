@@ -1,6 +1,8 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
 
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
 
@@ -24,7 +26,10 @@ class SocketEvents {
 /// จุดสำคัญ: ทุกหน้าจอ subscribe ผ่าน [on] แล้วเก็บฟังก์ชันยกเลิกไว้เรียกตอน dispose
 /// เพื่อไม่ให้ listener ค้างและกิน memory
 class SocketClient {
+  static const Duration _reconnectDelay = Duration(seconds: 2);
+
   io.Socket? _socket;
+  Timer? _reconnectTimer;
 
   final Map<String, List<void Function(dynamic)>> _handlers = {};
   final ValueNotifier<bool> connected = ValueNotifier<bool>(false);
@@ -35,25 +40,38 @@ class SocketClient {
   void connect(String token, {String? url}) {
     if (_socket != null) disconnect();
 
-    _socket = io.io(
+    // enableForceNew: ไลบรารีเก็บการเชื่อมต่อไว้ใช้ซ้ำตาม URL พร้อม token ชุดแรก ถ้าไม่บังคับสร้างใหม่
+    // การล็อกอินรอบถัดไปจะยังส่ง token เก่า (เช่นใบที่หมดอายุแล้ว) และป้ายค้าง "ออฟไลน์" จนกว่าจะรีเฟรชหน้า
+    final socket = io.io(
       url ?? AppConfig.baseUrl,
       io.OptionBuilder()
           .setTransports(['websocket'])
           .setAuth({'token': token})
+          .enableForceNew()
           .enableReconnection()
-          .setReconnectionDelay(2000)
+          .setReconnectionDelay(_reconnectDelay.inMilliseconds)
           .build(),
     );
 
-    _socket!
+    _socket = socket;
+
+    socket
       ..onConnect((_) => connected.value = true)
-      ..onDisconnect((_) => connected.value = false)
+      ..onDisconnect((reason) {
+        connected.value = false;
+        // เซิร์ฟเวอร์สั่งตัดเอง (เช่นเปลี่ยนบทบาท) ไลบรารีจะไม่ต่อใหม่ให้ ถ้าบัญชีถูกปิดไปแล้ว
+        // เซิร์ฟเวอร์จะปฏิเสธตอนต่อ และจบที่ onConnectError โดยไม่วนซ้ำ
+        if (reason == 'io server disconnect') {
+          _reconnectTimer?.cancel();
+          _reconnectTimer = Timer(_reconnectDelay, socket.connect);
+        }
+      })
       ..onConnectError((_) => connected.value = false);
 
     // ผูก handler ที่ลงทะเบียนไว้ก่อนหน้ากลับเข้ากับ socket ตัวใหม่
     _handlers.forEach((event, handlers) {
       for (final handler in handlers) {
-        _socket!.on(event, handler);
+        socket.on(event, handler);
       }
     });
   }
@@ -70,6 +88,8 @@ class SocketClient {
   }
 
   void disconnect() {
+    _reconnectTimer?.cancel();
+    _reconnectTimer = null;
     _socket?.dispose();
     _socket = null;
     connected.value = false;
