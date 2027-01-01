@@ -1,5 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: notice with an action button.
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -103,6 +104,43 @@ class AppDialogs {
       margin: _topMargin,
       isDismissible: _dismissible,
       duration: const Duration(seconds: 2),
+    );
+  }
+
+  /// แจ้งเตือนที่มีปุ่มให้กด (POS MaxIT) เช่น บิลใหม่จาก QR หน้าร้าน — ค้างนานกว่า toast ปกติ
+  /// เพื่อให้แคชเชียร์ที่กำลังทำอย่างอื่นอยู่เห็นทัน
+  static void notice(
+    String title,
+    String message, {
+    required String actionLabel,
+    required VoidCallback onAction,
+  }) {
+    Get.snackbar(
+      title,
+      message,
+      snackPosition: SnackPosition.TOP,
+      backgroundColor: AppColors.fillOf(AppColors.warning),
+      colorText: AppColors.onColor(AppColors.fillOf(AppColors.warning)),
+      margin: _topMargin,
+      isDismissible: true,
+      icon: Icon(
+        Icons.notifications_active_rounded,
+        color: AppColors.onColor(AppColors.fillOf(AppColors.warning)),
+      ),
+      duration: const Duration(seconds: 15),
+      mainButton: TextButton(
+        onPressed: () {
+          Get.closeCurrentSnackbar();
+          onAction();
+        },
+        child: Text(
+          actionLabel,
+          style: TextStyle(
+            fontWeight: FontWeight.w800,
+            color: AppColors.onColor(AppColors.fillOf(AppColors.warning)),
+          ),
+        ),
+      ),
     );
   }
 }
