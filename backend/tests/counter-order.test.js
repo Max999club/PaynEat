@@ -137,7 +137,7 @@ test('กันแกล้งสั่ง: เครื่องละ 5 บิ
       .post(`/api/v1/public/counter/${counterToken}/orders`)
       .send({ items: [{ menuItemId: menuItem.id, quantity }] });
 
-  assert.equal((await send(21)).status, 400);
+  assert.equal((await send(21)).status, 422);
   // นับไปแล้ว 2 ครั้ง: บิลแรกของไฟล์นี้ และครั้งที่ส่งด้วย QR เดิม (บิลที่ผิดรูปแบบไม่ถูกนับ)
   for (let i = 0; i < 3; i += 1) assert.equal((await send(1)).status, 201);
   assert.equal((await send(1)).status, 429);
