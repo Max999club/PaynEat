@@ -1,6 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
-// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: counter QR bindings.
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: counter QR and clear-test-sales bindings.
 
 import 'package:get/get.dart';
 
@@ -49,10 +49,13 @@ import '../../../features/scale/domain/repositories/scale_repository.dart';
 import '../../../features/self_order/domain/repositories/self_order_repository.dart';
 import '../../../features/settings/data/datasources/counter_qr_remote_data_source.dart';
 import '../../../features/settings/data/datasources/settings_remote_data_source.dart';
+import '../../../features/settings/data/datasources/test_sales_remote_data_source.dart';
 import '../../../features/settings/data/repositories/counter_qr_repository_impl.dart';
 import '../../../features/settings/data/repositories/settings_repository_impl.dart';
+import '../../../features/settings/data/repositories/test_sales_repository_impl.dart';
 import '../../../features/settings/domain/repositories/counter_qr_repository.dart';
 import '../../../features/settings/domain/repositories/settings_repository.dart';
+import '../../../features/settings/domain/repositories/test_sales_repository.dart';
 import '../../../features/shift/data/datasources/shift_remote_data_source.dart';
 import '../../../features/shift/data/repositories/shift_repository_impl.dart';
 import '../../../features/shift/domain/repositories/shift_repository.dart';
@@ -117,6 +120,10 @@ void bindRepositories(StorageService storage) {
   );
   Get.lazyPut<CounterQrRepository>(
     () => CounterQrRepositoryImpl(Get.find<CounterQrRemoteDataSource>()),
+    fenix: true,
+  );
+  Get.lazyPut<TestSalesRepository>(
+    () => TestSalesRepositoryImpl(Get.find<TestSalesRemoteDataSource>()),
     fenix: true,
   );
   Get.lazyPut<ShiftRepository>(

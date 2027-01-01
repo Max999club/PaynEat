@@ -102,6 +102,17 @@ export const ERROR_MESSAGES = [
     ko: '결제 대기 주문이 너무 많습니다 — 카운터에서 주문해 주세요',
   },
   { th: 'ไม่พบบัตรคิวนี้', en: 'Queue ticket not found', ko: '대기표를 찾을 수 없습니다' },
+  // POS MaxIT (Added by MaxIT Chanthaburi, 2027): ล้างยอดทดสอบ
+  {
+    th: 'สำรองข้อมูลไม่สำเร็จ จึงยังไม่ได้ล้างยอด กรุณาลองใหม่อีกครั้ง',
+    en: 'The backup failed, so the sales were not cleared — please try again',
+    ko: '백업에 실패해서 매출을 지우지 않았습니다 — 다시 시도해 주세요',
+  },
+  {
+    th: 'พิมพ์คำยืนยันไม่ตรง',
+    en: "The confirmation text doesn't match",
+    ko: '확인 문구가 일치하지 않습니다',
+  },
   {
     th: 'เกิดข้อผิดพลาดภายในระบบ',
     en: 'Something went wrong on the server',

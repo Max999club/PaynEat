@@ -1,6 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
-// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: counter QR bindings.
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: counter QR and clear-test-sales bindings.
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -49,9 +49,11 @@ import '../../../erp_connection/domain/usecases/erp_connection_usecases.dart';
 import '../../../erp_connection/presentation/controllers/erp_connection_controller.dart';
 import '../../../settings/domain/usecases/counter_qr_usecases.dart';
 import '../../../settings/domain/usecases/settings_usecases.dart';
+import '../../../settings/domain/usecases/test_sales_usecases.dart';
 import '../../../settings/presentation/controllers/counter_qr_controller.dart';
 import '../../../settings/presentation/controllers/printer_settings_controller.dart';
 import '../../../settings/presentation/controllers/settings_controller.dart';
+import '../../../settings/presentation/controllers/test_sales_controller.dart';
 import '../../../settings/presentation/pages/settings_page.dart';
 import '../../../shift/presentation/pages/shift_page.dart';
 import '../../../staff/domain/usecases/staff_usecases.dart';
@@ -215,6 +217,14 @@ class HomeBinding extends Bindings {
       () => CounterQrController(
         getToken: Get.find<GetCounterQrTokenUseCase>(),
         regenerateToken: Get.find<RegenerateCounterQrTokenUseCase>(),
+      ),
+      fenix: true,
+    );
+    // POS MaxIT: ปุ่มล้างยอดทดสอบบนหน้าตั้งค่า (admin)
+    Get.lazyPut(
+      () => TestSalesController(
+        getSummary: Get.find<GetTestSalesSummaryUseCase>(),
+        clearSales: Get.find<ClearTestSalesUseCase>(),
       ),
       fenix: true,
     );
