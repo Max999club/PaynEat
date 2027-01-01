@@ -1,5 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: store phone/logo/footer settings.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:payneat_pos/core/constants/app_constants.dart';
@@ -60,6 +61,9 @@ class _FakeSettingsRepository implements SettingsRepository {
     String? storeTaxId,
     String? storeAddress,
     String? storeBranch,
+    String? storePhone,
+    String? storeLogo,
+    String? receiptFooter,
     double? pointsEarnRateBaht,
     double? pointsRedeemValueBaht,
     String? promptPayId,

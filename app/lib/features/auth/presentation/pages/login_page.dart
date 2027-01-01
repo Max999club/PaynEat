@@ -1,5 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: shop name and logo on the sign-in screen.
 
 import '../../../../core/widgets/language_menu_button.dart';
 import 'package:flutter/material.dart';
@@ -8,7 +9,9 @@ import 'package:get/get.dart';
 import '../../../../app/config/app_config.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_theme.dart';
+import '../../../../core/services/store_branding_service.dart';
 import '../../../../core/utils/responsive.dart';
+import '../../../../core/widgets/store_logo.dart';
 import '../controllers/auth_controller.dart';
 import '../widgets/demo_account_picker.dart';
 
@@ -333,6 +336,25 @@ class _Logo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final branding = StoreBrandingService.maybe;
+    if (branding == null) {
+      return _buildLogo(name: AppConfig.appName, logo: null);
+    }
+    return Obx(
+      () => _buildLogo(
+        name: branding.displayName,
+        logo: branding.storeLogo.value,
+      ),
+    );
+  }
+
+  /// ชื่อร้านกับโลโก้ของร้าน (ตั้งที่หน้าตั้งค่า) — ยังไม่ตั้งจะเป็นชื่อโปรแกรม POS MaxIT (POS MaxIT)
+  Widget _buildLogo({required String name, required String? logo}) {
+    final icon = Icon(
+      Icons.restaurant_menu_rounded,
+      size: size * 0.55,
+      color: light ? Colors.white : AppColors.primary,
+    );
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -345,11 +367,16 @@ class _Logo extends StatelessWidget {
                 : AppColors.primarySoft,
             borderRadius: BorderRadius.circular(size * 0.28),
           ),
-          child: Icon(
-            Icons.restaurant_menu_rounded,
-            size: size * 0.55,
-            color: light ? Colors.white : AppColors.primary,
-          ),
+          child: logo == null
+              ? icon
+              : Padding(
+                  padding: EdgeInsets.all(size * 0.08),
+                  child: StoreLogo(
+                    dataUrl: logo,
+                    size: size * 0.84,
+                    fallback: icon,
+                  ),
+                ),
         ),
         const SizedBox(width: 12),
         Column(
@@ -357,7 +384,7 @@ class _Logo extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'PaynEat',
+              name,
               style: TextStyle(
                 fontSize: size * 0.42,
                 fontWeight: FontWeight.w900,
@@ -366,7 +393,7 @@ class _Logo extends StatelessWidget {
               ),
             ),
             Text(
-              'POS SYSTEM',
+              name == AppConfig.appName ? 'POS SYSTEM' : AppConfig.appName,
               style: TextStyle(
                 fontSize: size * 0.17,
                 fontWeight: FontWeight.w700,

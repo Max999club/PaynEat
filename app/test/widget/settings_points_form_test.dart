@@ -1,5 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: store phone/logo/footer settings.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -30,6 +31,9 @@ class _RecordingSettingsRepository implements SettingsRepository {
     String? storeTaxId,
     String? storeAddress,
     String? storeBranch,
+    String? storePhone,
+    String? storeLogo,
+    String? receiptFooter,
     double? pointsEarnRateBaht,
     double? pointsRedeemValueBaht,
     String? promptPayId,

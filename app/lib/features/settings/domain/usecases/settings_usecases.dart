@@ -1,5 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: store phone, logo and receipt footer settings.
 
 import '../../../../core/usecases/result.dart';
 import '../../../../core/usecases/usecase.dart';
@@ -34,6 +35,9 @@ class UpdateSettingsParams {
     this.storeTaxId,
     this.storeAddress,
     this.storeBranch,
+    this.storePhone,
+    this.storeLogo,
+    this.receiptFooter,
     this.pointsEarnRateBaht,
     this.pointsRedeemValueBaht,
     this.promptPayId,
@@ -53,6 +57,9 @@ class UpdateSettingsParams {
   final String? storeTaxId;
   final String? storeAddress;
   final String? storeBranch;
+  final String? storePhone;
+  final String? storeLogo;
+  final String? receiptFooter;
   final double? pointsEarnRateBaht;
   final double? pointsRedeemValueBaht;
   final String? promptPayId;
@@ -81,6 +88,9 @@ class UpdateSettingsUseCase
         storeTaxId: params.storeTaxId,
         storeAddress: params.storeAddress,
         storeBranch: params.storeBranch,
+        storePhone: params.storePhone,
+        storeLogo: params.storeLogo,
+        receiptFooter: params.receiptFooter,
         pointsEarnRateBaht: params.pointsEarnRateBaht,
         pointsRedeemValueBaht: params.pointsRedeemValueBaht,
         promptPayId: params.promptPayId,

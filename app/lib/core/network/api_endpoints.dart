@@ -1,5 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: public store profile and print relay endpoints.
 
 /// รวมทุก path ของ API ไว้ที่เดียว — แก้ครั้งเดียวมีผลทั้งแอป
 class ApiEndpoints {
@@ -98,6 +99,8 @@ class ApiEndpoints {
   // Settings
   static const String settings = '/settings';
   static const String settingsDailySummarySend = '/settings/daily-summary/send';
+  static const String settingsPublicProfile = '/settings/public-profile';
+  static const String printingSend = '/printing/send';
 
   // Shifts
   static const String shifts = '/shifts';

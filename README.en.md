@@ -1150,6 +1150,9 @@ cd app && flutter test test_e2e   # 60 cases — the real app talking to the rea
 
 ### 🖥️ Admin (web)
 
+- **Shop receipt header and footer (POS MaxIT)** — set a logo, phone number and footer text on the settings page. The store name and logo
+  replace the app name on the sign-in screen and side menu, and phones/tablets using the web app can print to a LAN receipt printer through the
+  shop server (see `docs/DECISIONS.md` #109)
 - **Dashboard** — today's sales, an hourly chart, payment-method breakdown, and a live store-status counter
   (the store's current state; historical data and best sellers are on the **Reports** page)
 - **Historical reports** — select any date range to view daily totals, best sellers (items sold by weight

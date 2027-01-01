@@ -1,5 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: store address/phone/logo/footer on receipts.
 
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_endpoints.dart';
@@ -96,6 +97,10 @@ class PaymentRemoteDataSourceImpl implements PaymentRemoteDataSource {
     return (
       receipt: Receipt(
         storeName: store['name'] as String? ?? '',
+        storeAddress: store['address'] as String?,
+        storePhone: store['phone'] as String?,
+        storeLogo: store['logo'] as String?,
+        receiptFooter: store['footer'] as String?,
         currency: store['currency'] as String? ?? 'THB',
         vatRate: (store['vatRate'] as num?)?.toDouble() ?? 0,
         serviceChargeRate:

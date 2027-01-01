@@ -1,5 +1,7 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: store phone, logo and receipt footer settings,
+// and a public store profile for the sign-in screen.
 
 import { env } from '../../config/env.js';
 import { ApiError } from '../../core/ApiError.js';
@@ -36,6 +38,11 @@ export const settingsService = {
       storeTaxId: raw.store_tax_id ?? null,
       storeAddress: raw.store_address ?? null,
       storeBranch: raw.store_branch ?? null,
+      // ข้อมูลร้านบนหัว/ท้ายใบเสร็จ (POS MaxIT) — เบอร์โทร, โลโก้ (data URL รูปเล็ก) และข้อความท้ายใบเสร็จ
+      // ว่างได้ทั้งหมด ร้านที่ไม่ได้ตั้งค่าจะเห็นใบเสร็จแบบเดิม
+      storePhone: raw.store_phone ?? null,
+      storeLogo: raw.store_logo ?? null,
+      receiptFooter: raw.receipt_footer ?? null,
       // เลขพร้อมเพย์ของร้าน (เบอร์โทร/เลขบัตรประชาชน/เลขผู้เสียภาษี) — ใช้สร้าง QR รับเงินจริง
       // (ดู docs/tickets/16-promptpay-qr.md) แยกจาก storeTaxId เพราะร้านอาจอยากใช้เบอร์โทร
       // เป็นเลขพร้อมเพย์ ต่างจากเลขผู้เสียภาษีที่ใช้ออกใบกำกับภาษี
@@ -65,6 +72,15 @@ export const settingsService = {
     };
   },
 
+  /**
+   * ชื่อร้านกับโลโก้สำหรับหน้าเข้าสู่ระบบ (ยังไม่ได้ login) — ตั้งใจให้เหลือแค่สองช่องนี้
+   * เพราะเปิดได้โดยไม่ต้องมี token ห้ามเพิ่มข้อมูลอื่นของร้าน (เลขภาษี, พร้อมเพย์, อีเมล) ลงมาที่นี่
+   */
+  publicProfile() {
+    const { storeName, storeLogo } = this.get();
+    return { storeName, storeLogo };
+  },
+
   update(payload, actingUser) {
     const map = {
       storeName: 'store_name',
@@ -75,6 +91,9 @@ export const settingsService = {
       storeTaxId: 'store_tax_id',
       storeAddress: 'store_address',
       storeBranch: 'store_branch',
+      storePhone: 'store_phone',
+      storeLogo: 'store_logo',
+      receiptFooter: 'receipt_footer',
       promptPayId: 'promptpay_id',
       pointsEarnRateBaht: 'points_earn_rate_baht',
       pointsRedeemValueBaht: 'points_redeem_value_baht',

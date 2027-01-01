@@ -1,5 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: store address/phone and receipt footer on printed receipts; product name.
 
 import 'package:esc_pos_utils_plus/esc_pos_utils_plus.dart';
 import 'package:get/get.dart';
@@ -38,6 +39,15 @@ class ReceiptTicketBuilder {
         ),
       ),
     );
+    for (final line in [receipt.storeAddress, receipt.storePhone]) {
+      if (line == null || line.trim().isEmpty) continue;
+      bytes.addAll(
+        generator.text(
+          line.trim(),
+          styles: const PosStyles(align: PosAlign.center),
+        ),
+      );
+    }
     bytes.addAll(
       generator.text(
         'printing_receipt_subtitle'.tr,
@@ -220,15 +230,21 @@ class ReceiptTicketBuilder {
     }
 
     bytes.addAll(generator.feed(1));
+    final footer = receipt.receiptFooter?.trim() ?? '';
+    final footerLines = footer.isEmpty
+        ? ['printing_thank_you'.tr]
+        : footer.split('\n').where((line) => line.trim().isNotEmpty);
+    for (final line in footerLines) {
+      bytes.addAll(
+        generator.text(
+          line.trim(),
+          styles: const PosStyles(align: PosAlign.center),
+        ),
+      );
+    }
     bytes.addAll(
       generator.text(
-        'printing_thank_you'.tr,
-        styles: const PosStyles(align: PosAlign.center),
-      ),
-    );
-    bytes.addAll(
-      generator.text(
-        'Powered by PaynEat POS',
+        'POS MaxIT',
         styles: const PosStyles(align: PosAlign.center),
       ),
     );

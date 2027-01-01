@@ -1,5 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: store address/phone/logo/footer on receipts.
 
 import '../../../../core/constants/app_constants.dart';
 
@@ -154,9 +155,21 @@ class Receipt {
     this.refundedTotal = 0,
     this.paidAt,
     this.changeTotal = 0,
+    this.storeAddress,
+    this.storePhone,
+    this.storeLogo,
+    this.receiptFooter,
   });
 
   final String storeName;
+
+  /// หัว/ท้ายใบเสร็จที่ร้านตั้งเอง (POS MaxIT) — null หรือว่าง = ไม่แสดง
+  final String? storeAddress;
+  final String? storePhone;
+
+  /// โลโก้ร้านเป็น data URL (`data:image/png;base64,...`)
+  final String? storeLogo;
+  final String? receiptFooter;
   final String currency;
   final double vatRate;
   final double serviceChargeRate;

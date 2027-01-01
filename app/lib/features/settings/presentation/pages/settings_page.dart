@@ -1,9 +1,11 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: receipt header/footer settings and credits.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../../app/config/app_config.dart';
 import '../../../../app/config/feature_flags.dart';
@@ -12,11 +14,14 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/localization/locale_service.dart';
 import '../../../../core/services/session_service.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/store_logo.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../backup/presentation/widgets/backup_card.dart';
 import '../../../erp_connection/presentation/widgets/erp_connection_card.dart';
 import '../controllers/printer_settings_controller.dart';
 import '../controllers/settings_controller.dart';
+import '../widgets/store_logo_picker.dart';
 import '../widgets/time_zone_field.dart';
 
 /// ตั้งค่าร้าน (admin/manager)
@@ -152,6 +157,32 @@ class SettingsPage extends GetView<SettingsController> {
                     decoration: InputDecoration(
                       labelText: 'settings_store_branch_label'.tr,
                       hintText: 'settings_store_branch_hint'.tr,
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  SectionHeader(
+                    title: 'settings_receipt_header_title'.tr,
+                    subtitle: 'settings_receipt_header_subtitle'.tr,
+                  ),
+                  const SizedBox(height: 16),
+                  _StoreLogoField(controller: controller),
+                  const SizedBox(height: 14),
+                  TextField(
+                    controller: controller.storePhoneController,
+                    keyboardType: TextInputType.phone,
+                    decoration: InputDecoration(
+                      labelText: 'settings_store_phone_label'.tr,
+                      hintText: 'settings_store_phone_hint'.tr,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  TextField(
+                    controller: controller.receiptFooterController,
+                    maxLines: 3,
+                    maxLength: 300,
+                    decoration: InputDecoration(
+                      labelText: 'settings_receipt_footer_label'.tr,
+                      hintText: 'settings_receipt_footer_hint'.tr,
                     ),
                   ),
                   const SizedBox(height: 24),
@@ -437,6 +468,10 @@ class SettingsPage extends GetView<SettingsController> {
                     value: AppConfig.appName,
                   ),
                   _InfoRow(
+                    label: 'settings_about_based_on_label'.tr,
+                    value: 'settings_about_based_on_value'.tr,
+                  ),
+                  _InfoRow(
                     label: 'settings_about_version_label'.tr,
                     value: '1.0.0',
                   ),
@@ -688,5 +723,70 @@ class _FieldPair extends StatelessWidget {
         );
       },
     );
+  }
+}
+
+/// โลโก้ร้านบนหัวใบเสร็จและหน้าเข้าสู่ระบบ (POS MaxIT) — เลือกจากคลังภาพหรือลบ แล้วกดบันทึก
+class _StoreLogoField extends StatelessWidget {
+  const _StoreLogoField({required this.controller});
+
+  final SettingsController controller;
+
+  Future<void> _pick() async {
+    final picked = await pickStoreLogo(ImageSource.gallery);
+    if (picked == null) return;
+    if (picked.sizeBytes > storeLogoMaxBytes) {
+      AppDialogs.error('settings_store_logo_too_large'.tr);
+      return;
+    }
+    controller.setStoreLogo(picked.dataUrl);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Obx(() {
+      final logo = controller.storeLogo.value;
+      return Row(
+        children: [
+          Container(
+            width: 72,
+            height: 72,
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              border: Border.all(color: AppColors.border),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: StoreLogo(
+              dataUrl: logo,
+              size: 60,
+              fallback: Icon(
+                Icons.image_outlined,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: _pick,
+                  icon: const Icon(Icons.upload_rounded, size: 18),
+                  label: Text('settings_store_logo_pick'.tr),
+                ),
+                if (logo != null)
+                  TextButton.icon(
+                    onPressed: () => controller.setStoreLogo(null),
+                    icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                    label: Text('settings_store_logo_remove'.tr),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      );
+    });
   }
 }

@@ -1,5 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: store phone, logo and receipt footer settings.
 
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_endpoints.dart';
@@ -27,6 +28,9 @@ class SettingsRemoteDataSourceImpl implements SettingsRemoteDataSource {
     storeTaxId: json['storeTaxId'] as String?,
     storeAddress: json['storeAddress'] as String?,
     storeBranch: json['storeBranch'] as String?,
+    storePhone: json['storePhone'] as String?,
+    storeLogo: json['storeLogo'] as String?,
+    receiptFooter: json['receiptFooter'] as String?,
     pointsEarnRateBaht: (json['pointsEarnRateBaht'] as num?)?.toDouble() ?? 25,
     pointsRedeemValueBaht:
         (json['pointsRedeemValueBaht'] as num?)?.toDouble() ?? 1,

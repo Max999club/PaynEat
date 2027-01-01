@@ -12,3 +12,10 @@ If you fork, redistribute, or build a derivative work of this project,
 please keep this NOTICE file (or an equivalent readable attribution) as
 required by Section 4(d) of the License, and consider linking back to the
 original repository above.
+
+POS MaxIT
+Modifications Copyright 2027 MaxIT Chanthaburi (แม็ค@ไอที จันทบุรี).
+POS MaxIT is a modified version of PaynEat POS. Every file that MaxIT changed
+carries a "Modified by MaxIT Chanthaburi" or "Added by MaxIT Chanthaburi" line
+under its copyright header. PaynEat is a name of the original project and is
+not the name of this product.

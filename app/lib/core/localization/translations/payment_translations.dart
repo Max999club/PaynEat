@@ -1,5 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: product name.
 
 /// คำแปลของฟีเจอร์ payment (เก็บเงิน / ใบเสร็จ / แยกบิล / คืนเงิน)
 const Map<String, String> paymentTranslationsTh = {
@@ -70,7 +71,7 @@ const Map<String, String> paymentTranslationsTh = {
   'payment_refunded_from_payment': 'คืนแล้ว @amount',
   'payment_net_total_after_refund_label': 'ยอดสุทธิหลังคืนเงิน',
   'payment_thank_you_message': 'ขอบคุณที่ใช้บริการ 🙏',
-  'payment_powered_by': 'Powered by PaynEat POS',
+  'payment_powered_by': 'POS MaxIT',
 
   // refund_dialog
   'payment_refund_amount_invalid': 'ยอดคืนต้องมากกว่า 0 และไม่เกิน @amount',
@@ -227,7 +228,7 @@ const Map<String, String> paymentTranslationsEn = {
   'payment_refunded_from_payment': 'Refunded @amount',
   'payment_net_total_after_refund_label': 'Net total after refund',
   'payment_thank_you_message': 'Thank you for your visit 🙏',
-  'payment_powered_by': 'Powered by PaynEat POS',
+  'payment_powered_by': 'POS MaxIT',
 
   // refund_dialog
   'payment_refund_amount_invalid':
@@ -378,7 +379,7 @@ const Map<String, String> paymentTranslationsKo = {
   'payment_refunded_from_payment': '@amount 환불됨',
   'payment_net_total_after_refund_label': '환불 후 순합계',
   'payment_thank_you_message': '이용해 주셔서 감사합니다 🙏',
-  'payment_powered_by': 'Powered by PaynEat POS',
+  'payment_powered_by': 'POS MaxIT',
   'payment_refund_amount_invalid': '환불 금액은 0보다 크고 @amount 이하여야 합니다',
   'payment_refund_reason_required': '환불 사유를 입력해 주세요',
   'payment_refund_dialog_title': '환불',

@@ -1,5 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: store phone, logo and receipt footer settings.
 
 /// ค่าตั้งค่าของร้าน (ใช้คิดบิลและแสดงบนใบเสร็จ)
 class StoreSettings {
@@ -12,6 +13,9 @@ class StoreSettings {
     this.storeTaxId,
     this.storeAddress,
     this.storeBranch,
+    this.storePhone,
+    this.storeLogo,
+    this.receiptFooter,
     this.pointsEarnRateBaht = 25,
     this.pointsRedeemValueBaht = 1,
     this.promptPayId,
@@ -44,6 +48,12 @@ class StoreSettings {
   final String? storeTaxId;
   final String? storeAddress;
   final String? storeBranch;
+
+  /// หัว/ท้ายใบเสร็จ (POS MaxIT) — เบอร์โทรร้าน, โลโก้เป็น data URL และข้อความท้ายใบเสร็จ
+  /// เป็น null/ว่างได้จนกว่าร้านจะตั้งเอง
+  final String? storePhone;
+  final String? storeLogo;
+  final String? receiptFooter;
 
   /// แต้มสะสม (ดู docs/tickets/09-customer-loyalty.md) — จ่ายครบกี่บาทได้ 1 แต้ม /
   /// มูลค่า 1 แต้มตอนใช้แลกส่วนลด เป็นบาท

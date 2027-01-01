@@ -1,5 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: store phone, logo and receipt footer settings.
 
 import '../../../../core/usecases/result.dart';
 import '../entities/store_settings.dart';
@@ -14,6 +15,9 @@ abstract class SettingsRepository {
     String? storeTaxId,
     String? storeAddress,
     String? storeBranch,
+    String? storePhone,
+    String? storeLogo,
+    String? receiptFooter,
     double? pointsEarnRateBaht,
     double? pointsRedeemValueBaht,
     String? promptPayId,
