@@ -1,5 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: hide item status buttons for cashiers.
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -413,7 +414,9 @@ class _ItemList extends GetView<OrderDetailController> {
         return OrderItemTile(
           item: item,
           showActions: order.isActive,
-          onAdvance: () => controller.advanceItemStatus(item),
+          onAdvance: controller.canUpdateItemStatus
+              ? () => controller.advanceItemStatus(item)
+              : null,
           onRemove: () => controller.removeItem(item),
           onCancel: controller.canManage
               ? () => controller.cancelItem(item)

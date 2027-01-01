@@ -1,5 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: hide item status buttons for cashiers.
 
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
@@ -92,6 +93,10 @@ class OrderDetailController extends GetxController {
   bool get canManage => _session.currentUser?.isManagement ?? false;
   bool get canCollectPayment =>
       _session.currentUser?.canCollectPayment ?? false;
+
+  /// แคชเชียร์กด "เริ่มทำ" ไม่ได้ (เซิร์ฟเวอร์ตอบ 403) จึงไม่แสดงปุ่ม — ครัวเริ่มทำหลังรับเงินหรือกดส่งเข้าครัว
+  bool get canUpdateItemStatus =>
+      _session.currentUser?.canUpdateItemStatus ?? false;
 
   Future<void> load({bool showLoader = true}) async {
     if (showLoader) isLoading.value = true;
