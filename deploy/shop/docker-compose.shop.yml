@@ -10,7 +10,10 @@ services:
     image: payneat-api:shop
     container_name: payneat-shop-api
     # JWT_SECRET และ SEED_*_PASSWORD ของร้านนี้ — ไฟล์นี้ห้ามส่งให้ใคร ห้ามอัปโหลดขึ้นเน็ต
-    env_file: .env
+    env_file:
+      - .env
+      # POS MaxIT: เลข IP ของเครื่องนี้ในวง LAN ร้าน (ตัวติดตั้งเขียนใหม่ทุกครั้งที่อัปเดต) ใช้ทำลิงก์ QR
+      - lan.env
     environment:
       NODE_ENV: production
       PORT: 3000

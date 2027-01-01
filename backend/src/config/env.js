@@ -1,11 +1,22 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: shop LAN addresses for QR links.
 
 import 'dotenv/config';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseCorsOrigin } from './cors.js';
 import { SEVERITIES } from '../core/telemetry/logRecord.js';
+
+/**
+ * POS MaxIT: IPv4 ของเครื่องแม่ข่ายในวง LAN ร้าน ตัวติดตั้งหาให้แล้วเขียนลง lan.env (คั่นด้วย , )
+ * API อยู่ในคอนเทนเนอร์จึงมองไม่เห็นเลขของเครื่องเอง ใช้ทำลิงก์ QR ตอนเปิดหน้าจอด้วย localhost
+ */
+const parseLanAddresses = (value) =>
+  [...new Set((value ?? '').split(',').map((part) => part.trim()))].filter(
+    (part) =>
+      /^(\d{1,3})(\.\d{1,3}){3}$/.test(part) && part.split('.').every((n) => Number(n) <= 255),
+  );
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -70,6 +81,7 @@ export const env = {
   },
   // ไม่ตั้งค่า หรือมี '*' = wildcard เป็น string ตรง ๆ (array ['*'] ไม่ match origin ไหนเลย — ดู cors.js)
   corsOrigin: parseCorsOrigin(process.env.CORS_ORIGIN),
+  shopLanAddresses: parseLanAddresses(process.env.SHOP_LAN_ADDRESSES),
   // ค่า "trust proxy" ของ Express: ตัวเลข = จำนวน proxy ที่อยู่หน้าเซิร์ฟเวอร์ (ชุดติดตั้งร้านใช้ 1 = nginx)
   trustProxy: /^\d+$/.test(process.env.TRUST_PROXY ?? '')
     ? Number(process.env.TRUST_PROXY)

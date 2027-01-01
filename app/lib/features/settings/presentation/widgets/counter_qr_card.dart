@@ -1,6 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
-// Added by MaxIT Chanthaburi (POS MaxIT), 2027: counter QR for walk-in customers.
+// Added by MaxIT Chanthaburi (POS MaxIT), 2027: counter QR for walk-in customers; QR links use the shop LAN address.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -12,6 +12,8 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../controllers/counter_qr_controller.dart';
+import '../controllers/qr_address_controller.dart';
+import 'qr_address_picker.dart';
 
 /// การ์ด QR หน้าร้านบนหน้าตั้งค่า — ถ่ายภาพหน้าจอหรือคัดลอกลิงก์ไปทำป้ายติดหน้าร้าน
 class CounterQrCard extends GetView<CounterQrController> {
@@ -19,6 +21,9 @@ class CounterQrCard extends GetView<CounterQrController> {
 
   @override
   Widget build(BuildContext context) {
+    final address = Get.isRegistered<QrAddressController>()
+        ? Get.find<QrAddressController>()
+        : null;
     return AppCard(
       child: Obx(() {
         final token = controller.token.value;
@@ -44,7 +49,12 @@ class CounterQrCard extends GetView<CounterQrController> {
                 ],
               )
             else if (token != null)
-              _CounterQrContent(link: AppConfig.counterOrderLink(token)),
+              _CounterQrContent(
+                link:
+                    address?.counterLink(token) ??
+                    AppConfig.counterOrderLink(token),
+                address: address,
+              ),
           ],
         );
       }),
@@ -53,9 +63,10 @@ class CounterQrCard extends GetView<CounterQrController> {
 }
 
 class _CounterQrContent extends GetView<CounterQrController> {
-  const _CounterQrContent({required this.link});
+  const _CounterQrContent({required this.link, this.address});
 
   final String link;
+  final QrAddressController? address;
 
   @override
   Widget build(BuildContext context) {
@@ -82,6 +93,10 @@ class _CounterQrContent extends GetView<CounterQrController> {
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
         ),
+        if (address != null && !AppConfig.demoMode) ...[
+          const SizedBox(height: 4),
+          QrAddressRow(controller: address!),
+        ],
         if (AppConfig.demoMode) ...[
           const SizedBox(height: 6),
           Text(

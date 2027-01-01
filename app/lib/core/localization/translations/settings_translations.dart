@@ -1,6 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
-// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: receipt header/footer settings and credits; counter QR; clear test sales.
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: receipt header/footer settings and credits; counter QR; QR address; clear test sales.
 
 /// ข้อความในหน้าตั้งค่าร้าน (SettingsPage) และตัวสลับภาษา
 const Map<String, String> settingsTranslationsTh = {
@@ -165,6 +165,18 @@ const Map<String, String> settingsTranslationsTh = {
       'ระบบจะสำรองข้อมูลก่อน แล้วลบบิล การชำระเงิน ใบกำกับภาษี กะ และแต้มลูกค้า ยอดในรายงานจะกลับเป็นศูนย์ สต๊อกวัตถุดิบไม่ถูกคืน',
   'settings_test_sales_type_hint': 'พิมพ์คำว่า "@text" เพื่อยืนยัน',
   'settings_test_sales_success': 'ล้างยอดทดสอบแล้ว @orders ออเดอร์',
+  // POS MaxIT: ที่อยู่ของ QR
+  'settings_qr_address_title': 'ที่อยู่ที่ QR ชี้ไป',
+  'settings_qr_address_help':
+      'เลือกที่อยู่ที่มือถือลูกค้าในร้านเปิดได้ ใช้กับ QR หน้าร้านและ QR โต๊ะ ถ้าเครื่องมีหลายเลข ให้เลือกเลขของ Wi-Fi ที่ลูกค้าต่อ',
+  'settings_qr_address_change_button': 'เปลี่ยนที่อยู่ของ QR',
+  'settings_qr_address_localhost_warning':
+      'QR นี้ชี้ไป localhost มือถือลูกค้าจะเปิดไม่ได้ กดเปลี่ยนที่อยู่ของ QR แล้วเลือกเลขเครื่องในร้าน',
+  'settings_qr_address_no_lan':
+      'ยังไม่พบเลขเครื่องในวง LAN ร้าน กด Update PaynEat.cmd ที่เครื่องแม่ข่ายหนึ่งครั้ง หรือพิมพ์ที่อยู่เองด้านล่าง',
+  'settings_qr_address_custom_label': 'หรือพิมพ์ที่อยู่เอง',
+  'settings_qr_address_auto_button': 'ให้ระบบเลือกเอง',
+  'settings_qr_address_saved': 'บันทึกที่อยู่ของ QR แล้ว',
 };
 
 const Map<String, String> settingsTranslationsEn = {
@@ -334,6 +346,18 @@ const Map<String, String> settingsTranslationsEn = {
       'A backup is made first. Then bills, payments, tax invoices, shifts and customer points are deleted and reports go back to zero. Ingredient stock is not restored.',
   'settings_test_sales_type_hint': 'Type "@text" to confirm',
   'settings_test_sales_success': 'Cleared @orders test orders',
+  // POS MaxIT: QR address
+  'settings_qr_address_title': 'Where the QR codes point',
+  'settings_qr_address_help':
+      'Pick an address that customers\' phones in the shop can open. It is used for the counter QR and the table QR codes. If this PC has several addresses, pick the one on the Wi-Fi customers join.',
+  'settings_qr_address_change_button': 'Change the QR address',
+  'settings_qr_address_localhost_warning':
+      'This QR points to localhost, so customers\' phones cannot open it. Tap Change the QR address and pick this PC\'s shop address.',
+  'settings_qr_address_no_lan':
+      'No shop network address found yet. Run Update PaynEat.cmd once on the main PC, or type the address below.',
+  'settings_qr_address_custom_label': 'Or type the address',
+  'settings_qr_address_auto_button': 'Choose automatically',
+  'settings_qr_address_saved': 'QR address saved',
 };
 
 const Map<String, String> settingsTranslationsKo = {
@@ -479,4 +503,16 @@ const Map<String, String> settingsTranslationsKo = {
       '먼저 백업한 다음 주문, 결제, 세금계산서, 근무와 고객 포인트를 지우고 보고서를 0으로 되돌립니다. 재료 재고는 되돌리지 않습니다.',
   'settings_test_sales_type_hint': '확인하려면 "@text"을(를) 입력하세요',
   'settings_test_sales_success': '테스트 주문 @orders건을 지웠습니다',
+  // POS MaxIT: QR 주소
+  'settings_qr_address_title': 'QR이 가리키는 주소',
+  'settings_qr_address_help':
+      '매장 안 손님 휴대폰에서 열 수 있는 주소를 고르세요. 카운터 QR과 테이블 QR에 쓰입니다. 이 PC에 주소가 여러 개면 손님이 접속하는 Wi-Fi의 주소를 고르세요.',
+  'settings_qr_address_change_button': 'QR 주소 바꾸기',
+  'settings_qr_address_localhost_warning':
+      '이 QR은 localhost를 가리켜서 손님 휴대폰에서 열리지 않습니다. QR 주소 바꾸기를 눌러 매장 네트워크 주소를 고르세요.',
+  'settings_qr_address_no_lan':
+      '아직 매장 네트워크 주소를 찾지 못했습니다. 메인 PC에서 Update PaynEat.cmd를 한 번 실행하거나 아래에 주소를 입력하세요.',
+  'settings_qr_address_custom_label': '또는 주소 직접 입력',
+  'settings_qr_address_auto_button': '자동으로 고르기',
+  'settings_qr_address_saved': 'QR 주소를 저장했습니다',
 };

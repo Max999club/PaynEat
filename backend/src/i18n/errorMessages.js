@@ -114,6 +114,11 @@ export const ERROR_MESSAGES = [
     ko: '확인 문구가 일치하지 않습니다',
   },
   {
+    th: 'ที่อยู่ต้องขึ้นต้นด้วย http:// เช่น http://192.168.1.27:8080',
+    en: 'The address must start with http://, for example http://192.168.1.27:8080',
+    ko: '주소는 http://로 시작해야 합니다 (예: http://192.168.1.27:8080)',
+  },
+  {
     th: 'เกิดข้อผิดพลาดภายในระบบ',
     en: 'Something went wrong on the server',
     ko: '서버에서 오류가 발생했습니다',

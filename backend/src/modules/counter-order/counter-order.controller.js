@@ -1,6 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
-// Added by MaxIT Chanthaburi (POS MaxIT), 2027: counter QR ordering.
+// Added by MaxIT Chanthaburi (POS MaxIT), 2027: counter QR ordering; QR address setting.
 
 import { asyncHandler } from '../../core/asyncHandler.js';
 import { ok, created } from '../../core/response.js';
@@ -25,5 +25,9 @@ export const counterOrderController = {
   getToken: asyncHandler(async (_req, res) => ok(res, counterOrderService.getToken())),
   regenerateToken: asyncHandler(async (_req, res) =>
     ok(res, counterOrderService.regenerateToken()),
+  ),
+  getQrAddress: asyncHandler(async (_req, res) => ok(res, counterOrderService.getQrAddress())),
+  setQrAddress: asyncHandler(async (req, res) =>
+    ok(res, counterOrderService.setQrAddress(req.validated.body.baseUrl, req.user)),
   ),
 };

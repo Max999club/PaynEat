@@ -1,6 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
-// Added by MaxIT Chanthaburi (POS MaxIT), 2027: counter QR ordering.
+// Added by MaxIT Chanthaburi (POS MaxIT), 2027: counter QR ordering; QR address setting.
 
 import { z } from 'zod';
 import { orderItemInputSchema } from '../orders/order.schema.js';
@@ -25,4 +25,16 @@ const counterItemSchema = orderItemInputSchema.omit({ weightGrams: true }).exten
 
 export const createCounterOrderSchema = z.object({
   items: z.array(counterItemSchema).min(1, 'ต้องมีอย่างน้อย 1 รายการ').max(20),
+});
+
+// ที่อยู่ที่มือถือลูกค้าเปิดหน้า QR เช่น http://192.168.1.27:8080/ — ส่ง "" เพื่อให้แอปเลือกเอง
+export const qrAddressSchema = z.object({
+  baseUrl: z
+    .string()
+    .trim()
+    .max(200)
+    .regex(
+      /^(https?:\/\/[A-Za-z0-9.-]+(:\d{1,5})?(\/[A-Za-z0-9._~/-]*)?)?$/,
+      'ที่อยู่ต้องขึ้นต้นด้วย http:// เช่น http://192.168.1.27:8080',
+    ),
 });
