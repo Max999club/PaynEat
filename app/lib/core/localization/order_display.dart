@@ -1,5 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: takeaway queue number in the order heading.
 
 import 'package:get/get.dart';
 
@@ -15,7 +16,17 @@ import '../../features/order/domain/entities/order.dart';
 /// อยู่ที่ `core/` ที่เดียวเพราะคนใช้กระจายอยู่สองฟีเจอร์กับตัวสร้างใบเสร็จ และเป็นที่เดียวกับ
 /// [OrderType.label] ที่แปลข้อความแบบเดียวกันอยู่ก่อนแล้ว
 extension OrderDisplay on Order {
-  String get displayTarget => tableName != null
-      ? 'order_table_prefix'.trParams({'table': tableName!})
-      : OrderType.label(type);
+  // POS MaxIT: ออเดอร์กลับบ้านที่มีเลขคิวขึ้นเลขคิวต่อท้าย
+  // แคชเชียร์หาบิลที่ลูกค้าสแกน QR หน้าร้านสั่งเองเจอจากเลขคิว
+  String get displayTarget {
+    if (tableName != null) {
+      return 'order_table_prefix'.trParams({'table': tableName!});
+    }
+    final label = OrderType.label(type);
+    if (queueNumber == null) return label;
+    final queue = 'order_queue_number_label'.trParams({
+      'number': '$queueNumber',
+    });
+    return '$label · $queue';
+  }
 }

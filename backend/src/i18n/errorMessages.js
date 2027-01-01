@@ -80,6 +80,28 @@ export const ERROR_MESSAGES = [
     en: "Couldn't reach the printer at {host}:{port} — check that it is on and connected to the shop network",
     ko: '프린터 {host}:{port}에 연결할 수 없습니다 — 전원과 매장 네트워크 연결을 확인하세요',
   },
+  // POS MaxIT (Added by MaxIT Chanthaburi, 2027): QR หน้าร้านให้ลูกค้าสั่งเองแล้วได้เลขคิว
+  {
+    th: 'QR นี้ใช้ไม่ได้แล้ว กรุณาสั่งที่เคาน์เตอร์',
+    en: 'This QR code no longer works — please order at the counter',
+    ko: '이 QR 코드는 더 이상 사용할 수 없습니다 — 카운터에서 주문해 주세요',
+  },
+  {
+    th: 'ร้านปิดให้บริการอยู่ กรุณาสั่งที่เคาน์เตอร์',
+    en: 'The shop is not taking orders here right now — please order at the counter',
+    ko: '지금은 여기서 주문할 수 없습니다 — 카운터에서 주문해 주세요',
+  },
+  {
+    th: '"{menu}" ขายตามน้ำหนัก กรุณาสั่งที่เคาน์เตอร์',
+    en: '"{menu}" is sold by weight — please order it at the counter',
+    ko: '"{menu}"은(는) 무게로 판매합니다 — 카운터에서 주문해 주세요',
+  },
+  {
+    th: 'มีคิวรอชำระเงินเต็มแล้ว กรุณาสั่งที่เคาน์เตอร์',
+    en: 'Too many orders are waiting for payment — please order at the counter',
+    ko: '결제 대기 주문이 너무 많습니다 — 카운터에서 주문해 주세요',
+  },
+  { th: 'ไม่พบบัตรคิวนี้', en: 'Queue ticket not found', ko: '대기표를 찾을 수 없습니다' },
   {
     th: 'เกิดข้อผิดพลาดภายในระบบ',
     en: 'Something went wrong on the server',

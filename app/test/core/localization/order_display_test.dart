@@ -1,5 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: queue number case.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:payneat_pos/core/constants/app_constants.dart';
@@ -11,7 +12,11 @@ import 'package:payneat_pos/features/order/domain/entities/order.dart';
 /// เทสต์จึงย้ายตามมาจาก `test/domain/entities_test.dart` — และเทียบทั้งสองทาง ไม่ใช่ทางเดียว
 /// เหมือนเดิม เพราะกิ่ง "ไม่มีโต๊ะ" คือกิ่งที่ออเดอร์กลับบ้าน/เดลิเวอรีใช้จริง
 void main() {
-  Order orderWith({String? tableName, String type = OrderType.dineIn}) => Order(
+  Order orderWith({
+    String? tableName,
+    String type = OrderType.dineIn,
+    int? queueNumber,
+  }) => Order(
     id: 1,
     code: 'ORD-20260101-0001',
     type: type,
@@ -19,6 +24,7 @@ void main() {
     subtotal: 100,
     total: 117.7,
     tableName: tableName,
+    queueNumber: queueNumber,
   );
 
   group('OrderDisplay.displayTarget', () {
@@ -34,6 +40,13 @@ void main() {
       expect(
         orderWith(type: OrderType.delivery).displayTarget,
         OrderType.label(OrderType.delivery),
+      );
+    });
+
+    test('กลับบ้านที่มีเลขคิว — ขึ้นเลขคิวต่อท้าย (POS MaxIT)', () {
+      expect(
+        orderWith(type: OrderType.takeaway, queueNumber: 12).displayTarget,
+        allOf(startsWith(OrderType.label(OrderType.takeaway)), contains('12')),
       );
     });
   });
