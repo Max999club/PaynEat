@@ -1,5 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: shop info on printed receipts.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:payneat_pos/core/printing/receipt_ticket_builder.dart';
@@ -45,6 +46,45 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('ReceiptTicketBuilder', () {
+    test(
+      'forReceipt ใส่ที่อยู่ เบอร์ร้าน และข้อความท้ายใบเสร็จได้ (POS MaxIT)',
+      () async {
+        final plain = await ReceiptTicketBuilder.forReceipt(
+          order: _order(),
+          receipt: _receipt(),
+          printer: const PrinterProfile(
+            ipAddress: '192.168.1.50',
+            enabled: true,
+          ),
+        );
+        final withShopInfo = await ReceiptTicketBuilder.forReceipt(
+          order: _order(),
+          receipt: const Receipt(
+            storeName: 'ร้านทดสอบ',
+            currency: 'THB',
+            vatRate: 0.07,
+            serviceChargeRate: 0.1,
+            payments: [
+              Payment(id: 1, orderId: 1, method: 'cash', amount: 117.7),
+            ],
+            storeAddress: '1/56 ม.11 ต.ท่าช้าง',
+            storePhone: '089-600-8999',
+            receiptFooter: 'Thank you\nSee you again',
+          ),
+          printer: const PrinterProfile(
+            ipAddress: '192.168.1.50',
+            enabled: true,
+          ),
+        );
+
+        expect(withShopInfo.length, greaterThan(plain.length));
+        final text = String.fromCharCodes(withShopInfo);
+        expect(text, contains('089-600-8999'));
+        expect(text, contains('See you again'));
+        expect(text, contains('POS MaxIT'));
+      },
+    );
+
     test(
       'forReceipt สร้างไบต์ ESC/POS ได้โดยไม่ throw (กระดาษ 80 มม.)',
       () async {

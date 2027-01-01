@@ -1,5 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: product name.
 
 import 'package:flutter/foundation.dart';
 
@@ -8,7 +9,7 @@ import 'package:flutter/foundation.dart';
 class AppConfig {
   const AppConfig._();
 
-  static const String appName = 'PaynEat POS';
+  static const String appName = 'POS MaxIT';
   static const String apiVersion = '/api/v1';
 
   static const String _baseUrlFromEnv = String.fromEnvironment('API_BASE_URL');

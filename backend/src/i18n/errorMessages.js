@@ -53,6 +53,33 @@ export const ERROR_MESSAGES = [
     en: 'No recipient is set for the daily summary e-mail yet',
     ko: '일일 매출 요약을 받을 이메일이 아직 설정되지 않았습니다',
   },
+  // POS MaxIT (Modified by MaxIT Chanthaburi, 2027): โลโก้ร้านและการพิมพ์ผ่านเครื่องแม่ข่าย
+  {
+    th: 'โลโก้ใหญ่เกินไป (ไม่เกินประมาณ 300 KB)',
+    en: 'The logo is too large (about 300 KB at most)',
+    ko: '로고가 너무 큽니다 (최대 약 300KB)',
+  },
+  {
+    th: 'โลโก้ต้องเป็นรูป PNG, JPEG หรือ WebP',
+    en: 'The logo must be a PNG, JPEG or WebP image',
+    ko: '로고는 PNG, JPEG 또는 WebP 이미지여야 합니다',
+  },
+  {
+    th: 'IP เครื่องพิมพ์ต้องเป็นเครื่องในวงแลนของร้าน (ขึ้นต้น 192.168., 10. หรือ 172.16–31.)',
+    en: "The printer IP must be on the shop's local network (starting with 192.168., 10. or 172.16–31.)",
+    ko: '프린터 IP는 매장 내부 네트워크 주소여야 합니다 (192.168., 10. 또는 172.16–31.로 시작)',
+  },
+  {
+    th: 'พอร์ตเครื่องพิมพ์ต้องอยู่ระหว่าง {min}–{max} (ปกติ 9100)',
+    en: 'The printer port must be between {min} and {max} (usually 9100)',
+    ko: '프린터 포트는 {min}–{max} 사이여야 합니다 (보통 9100)',
+  },
+  { th: 'ไม่มีข้อมูลที่จะพิมพ์', en: 'There is nothing to print', ko: '인쇄할 내용이 없습니다' },
+  {
+    th: 'เชื่อมต่อเครื่องพิมพ์ {host}:{port} ไม่ได้ — ตรวจว่าเปิดเครื่องพิมพ์และต่อสายแลนในร้านแล้ว',
+    en: "Couldn't reach the printer at {host}:{port} — check that it is on and connected to the shop network",
+    ko: '프린터 {host}:{port}에 연결할 수 없습니다 — 전원과 매장 네트워크 연결을 확인하세요',
+  },
   {
     th: 'เกิดข้อผิดพลาดภายในระบบ',
     en: 'Something went wrong on the server',

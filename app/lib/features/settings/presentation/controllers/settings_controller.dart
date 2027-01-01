@@ -1,9 +1,11 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: store phone, logo and receipt footer.
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../../core/services/store_branding_service.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../customer/domain/services/loyalty_points.dart';
 import '../../domain/entities/store_settings.dart';
@@ -49,6 +51,14 @@ class SettingsController extends GetxController {
   final TextEditingController storeTaxIdController = TextEditingController();
   final TextEditingController storeAddressController = TextEditingController();
   final TextEditingController storeBranchController = TextEditingController();
+
+  /// หัว/ท้ายใบเสร็จ (POS MaxIT)
+  final TextEditingController storePhoneController = TextEditingController();
+  final TextEditingController receiptFooterController = TextEditingController();
+
+  /// โลโก้ร้านเป็น data URL — null = ไม่มีโลโก้ ส่งขึ้นเซิร์ฟเวอร์เฉพาะตอนเปลี่ยน
+  final RxnString storeLogo = RxnString();
+  bool _logoChanged = false;
   final TextEditingController pointsEarnRateController =
       TextEditingController();
   final TextEditingController pointsRedeemValueController =
@@ -85,6 +95,8 @@ class SettingsController extends GetxController {
     storeTaxIdController.dispose();
     storeAddressController.dispose();
     storeBranchController.dispose();
+    storePhoneController.dispose();
+    receiptFooterController.dispose();
     pointsEarnRateController.dispose();
     pointsRedeemValueController.dispose();
     promptPayIdController.dispose();
@@ -114,6 +126,12 @@ class SettingsController extends GetxController {
         storeTaxIdController.text = data.storeTaxId ?? '';
         storeAddressController.text = data.storeAddress ?? '';
         storeBranchController.text = data.storeBranch ?? '';
+        storePhoneController.text = data.storePhone ?? '';
+        receiptFooterController.text = data.receiptFooter ?? '';
+        storeLogo.value = (data.storeLogo?.isEmpty ?? true)
+            ? null
+            : data.storeLogo;
+        _logoChanged = false;
         // อัตราต่ำสุด 0.01 บาท — แสดงทศนิยมตามจริง ปัดเป็นจำนวนเต็มแล้วกดบันทึกจะเปลี่ยนค่าเอง (T15 #84)
         pointsEarnRateController.text = _trimZeros(data.pointsEarnRateBaht);
         pointsRedeemValueController.text = data.pointsRedeemValueBaht
@@ -213,6 +231,9 @@ class SettingsController extends GetxController {
         storeTaxId: storeTaxIdController.text.trim(),
         storeAddress: storeAddressController.text.trim(),
         storeBranch: storeBranchController.text.trim(),
+        storePhone: storePhoneController.text.trim(),
+        receiptFooter: receiptFooterController.text.trim(),
+        storeLogo: _logoChanged ? (storeLogo.value ?? '') : null,
         pointsEarnRateBaht: pointsEarnRate,
         pointsRedeemValueBaht: pointsRedeemValue,
         promptPayId: promptPayIdController.text.trim(),
@@ -230,10 +251,21 @@ class SettingsController extends GetxController {
     result.fold(
       onSuccess: (data) {
         settings.value = data;
+        _logoChanged = false;
+        StoreBrandingService.maybe?.apply(
+          name: data.storeName,
+          logo: data.storeLogo,
+        );
         AppDialogs.success('settings_saved_success'.tr);
       },
       onFailure: (failure) => AppDialogs.error(failure.message),
     );
+  }
+
+  /// ตั้งโลโก้ใหม่ (ยังไม่บันทึกจนกว่าจะกดบันทึก) — [dataUrl] null = ลบโลโก้
+  void setStoreLogo(String? dataUrl) {
+    storeLogo.value = dataUrl;
+    _logoChanged = true;
   }
 
   /// ปุ่ม "ส่งทดสอบ" — ส่งยอดของวันนี้ไปที่อีเมลที่ "บันทึกแล้ว" ทันที

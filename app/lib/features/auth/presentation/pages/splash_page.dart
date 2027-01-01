@@ -1,5 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: product name.
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -35,7 +36,7 @@ class _SplashPageState extends State<SplashPage> {
             Icon(Icons.restaurant_menu_rounded, size: 64, color: Colors.white),
             SizedBox(height: 16),
             Text(
-              'PaynEat POS',
+              'POS MaxIT',
               style: TextStyle(
                 color: Colors.white,
                 fontSize: 24,

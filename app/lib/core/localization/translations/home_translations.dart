@@ -1,5 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: product name.
 
 /// คำแปลของฟีเจอร์ home
 const Map<String, String> homeTranslationsTh = {
@@ -43,7 +44,7 @@ const Map<String, String> homeTranslationsTh = {
   'home_logout_menu_item': 'ออกจากระบบ',
 
   // Drawer header
-  'home_drawer_brand_name': 'PaynEat POS',
+  'home_drawer_brand_name': 'POS MaxIT',
 
   // ขายตามน้ำหนัก/บาร์โค้ด/ขายเชื่อ (tickets 18–20)
   'home_nav_receivables': 'ลูกหนี้/ขายเชื่อ',
@@ -91,7 +92,7 @@ const Map<String, String> homeTranslationsEn = {
   'home_logout_menu_item': 'Log out',
 
   // Drawer header
-  'home_drawer_brand_name': 'PaynEat POS',
+  'home_drawer_brand_name': 'POS MaxIT',
 
   'home_nav_receivables': 'Receivables',
 };
@@ -125,7 +126,7 @@ const Map<String, String> homeTranslationsKo = {
   'home_connection_offline_tooltip': '실시간 연결이 끊겼습니다',
   'home_connection_offline_badge': '오프라인',
   'home_logout_menu_item': '로그아웃',
-  'home_drawer_brand_name': 'PaynEat POS',
+  'home_drawer_brand_name': 'POS MaxIT',
 
   'home_nav_receivables': '외상 매출',
 };

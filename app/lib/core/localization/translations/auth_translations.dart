@@ -1,5 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: product name.
 
 /// คำแปลของฟีเจอร์ auth
 const Map<String, String> authTranslationsTh = {
@@ -18,7 +19,7 @@ const Map<String, String> authTranslationsTh = {
   'auth_demo_mode_banner':
       'โหมดสาธิต — ข้อมูลทั้งหมดอยู่ในเครื่องคุณ กดใช้งานได้ทุกฟีเจอร์ '
       'รีเฟรชหน้าเว็บเพื่อเริ่มใหม่',
-  'auth_login_footer_demo': 'PaynEat POS · โหมดสาธิต',
+  'auth_login_footer_demo': 'POS MaxIT · โหมดสาธิต',
   'auth_login_footer_connected': 'เชื่อมต่อ @url',
   'auth_demo_accounts_label': 'บัญชีทดลองใช้ — แตะเพื่อเข้าสู่ระบบ',
   'auth_profile_connection_title': 'การเชื่อมต่อ',
@@ -83,7 +84,7 @@ const Map<String, String> authTranslationsEn = {
   'auth_demo_mode_banner':
       'Demo mode — all data stays on your device. Every feature is usable; '
       'refresh the page to start over.',
-  'auth_login_footer_demo': 'PaynEat POS · Demo mode',
+  'auth_login_footer_demo': 'POS MaxIT · Demo mode',
   'auth_login_footer_connected': 'Connected to @url',
   'auth_demo_accounts_label': 'Demo accounts — tap to sign in',
   'auth_profile_connection_title': 'Connection',
@@ -146,7 +147,7 @@ const Map<String, String> authTranslationsKo = {
   'auth_password_label': '비밀번호',
   'auth_demo_mode_banner':
       '데모 모드 — 모든 데이터는 기기에만 저장됩니다. 모든 기능을 사용할 수 있으며, 새로고침하면 처음 상태로 돌아갑니다.',
-  'auth_login_footer_demo': 'PaynEat POS · 데모 모드',
+  'auth_login_footer_demo': 'POS MaxIT · 데모 모드',
   'auth_login_footer_connected': '@url 에 연결됨',
   'auth_demo_accounts_label': '데모 계정 — 누르면 바로 로그인',
   'auth_profile_connection_title': '연결 상태',

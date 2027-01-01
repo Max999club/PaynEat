@@ -1,5 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: receipt header/footer settings and credits.
 
 /// ข้อความในหน้าตั้งค่าร้าน (SettingsPage) และตัวสลับภาษา
 const Map<String, String> settingsTranslationsTh = {
@@ -30,6 +31,20 @@ const Map<String, String> settingsTranslationsTh = {
   'settings_store_tax_id_hint': '13 หลัก',
   'settings_store_address_label': 'ที่อยู่ร้าน',
   'settings_store_branch_label': 'สาขา',
+  'settings_receipt_header_title': 'หัวและท้ายใบเสร็จ',
+  'settings_receipt_header_subtitle':
+      'โลโก้และเบอร์โทรขึ้นหัวใบเสร็จ ชื่อร้านกับโลโก้ขึ้นหน้าเข้าสู่ระบบด้วย',
+  'settings_store_phone_label': 'เบอร์โทรร้าน',
+  'settings_store_phone_hint': 'เช่น 089-600-8999',
+  'settings_receipt_footer_label': 'ข้อความท้ายใบเสร็จ',
+  'settings_receipt_footer_hint': 'เว้นว่าง = ขอบคุณที่ใช้บริการ',
+  'settings_store_logo_pick': 'เลือกโลโก้',
+  'settings_store_logo_remove': 'ลบโลโก้',
+  'settings_store_logo_too_large':
+      'รูปโลโก้ใหญ่เกินไป ลองใช้รูปที่เล็กลงหรือเป็นไฟล์ PNG/JPG ธรรมดา',
+  'settings_about_based_on_label': 'พัฒนาต่อจาก',
+  'settings_about_based_on_value':
+      'PaynEat โดย Suruch Chakrapeesirisuk (Apache-2.0)',
   'settings_store_branch_hint': 'เช่น สำนักงานใหญ่, สาขาที่ 001',
 
   'settings_promptpay_title': 'พร้อมเพย์',
@@ -158,6 +173,20 @@ const Map<String, String> settingsTranslationsEn = {
   'settings_store_tax_id_hint': '13 digits',
   'settings_store_address_label': 'Store address',
   'settings_store_branch_label': 'Branch',
+  'settings_receipt_header_title': 'Receipt header and footer',
+  'settings_receipt_header_subtitle':
+      'The logo and phone go on top of the receipt; the store name and logo also show on the sign-in screen',
+  'settings_store_phone_label': 'Store phone',
+  'settings_store_phone_hint': 'e.g. 089-600-8999',
+  'settings_receipt_footer_label': 'Receipt footer text',
+  'settings_receipt_footer_hint': 'Leave empty for "Thank you"',
+  'settings_store_logo_pick': 'Choose logo',
+  'settings_store_logo_remove': 'Remove logo',
+  'settings_store_logo_too_large':
+      'The logo image is too large — try a smaller picture or a plain PNG/JPG file',
+  'settings_about_based_on_label': 'Based on',
+  'settings_about_based_on_value':
+      'PaynEat by Suruch Chakrapeesirisuk (Apache-2.0)',
   'settings_store_branch_hint': 'e.g. Head Office, Branch 001',
 
   'settings_promptpay_title': 'PromptPay',
@@ -287,6 +316,20 @@ const Map<String, String> settingsTranslationsKo = {
   'settings_store_tax_id_hint': '13자리',
   'settings_store_address_label': '매장 주소',
   'settings_store_branch_label': '지점',
+  'settings_receipt_header_title': '영수증 머리글과 바닥글',
+  'settings_receipt_header_subtitle':
+      '로고와 전화번호는 영수증 상단에, 매장 이름과 로고는 로그인 화면에도 표시됩니다',
+  'settings_store_phone_label': '매장 전화번호',
+  'settings_store_phone_hint': '예: 089-600-8999',
+  'settings_receipt_footer_label': '영수증 하단 문구',
+  'settings_receipt_footer_hint': '비워 두면 "감사합니다"',
+  'settings_store_logo_pick': '로고 선택',
+  'settings_store_logo_remove': '로고 삭제',
+  'settings_store_logo_too_large':
+      '로고 이미지가 너무 큽니다 — 더 작은 사진이나 일반 PNG/JPG 파일을 사용하세요',
+  'settings_about_based_on_label': '기반 프로젝트',
+  'settings_about_based_on_value':
+      'PaynEat, Suruch Chakrapeesirisuk (Apache-2.0)',
   'settings_store_branch_hint': '예: 본점, 001지점',
   'settings_promptpay_title': '프롬프트페이',
   'settings_promptpay_subtitle': '입력해야 "QR" 결제 수단에서 실제로 스캔되는 프롬프트페이 QR이 표시됩니다',

@@ -1,5 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: store phone, logo and receipt footer settings.
 
 import '../../../../core/errors/failure_mapper.dart';
 import '../../../../core/usecases/result.dart';
@@ -24,6 +25,9 @@ class SettingsRepositoryImpl implements SettingsRepository {
     String? storeTaxId,
     String? storeAddress,
     String? storeBranch,
+    String? storePhone,
+    String? storeLogo,
+    String? receiptFooter,
     double? pointsEarnRateBaht,
     double? pointsRedeemValueBaht,
     String? promptPayId,
@@ -43,6 +47,9 @@ class SettingsRepositoryImpl implements SettingsRepository {
       'storeTaxId': ?storeTaxId,
       'storeAddress': ?storeAddress,
       'storeBranch': ?storeBranch,
+      'storePhone': ?storePhone,
+      'storeLogo': ?storeLogo,
+      'receiptFooter': ?receiptFooter,
       'pointsEarnRateBaht': ?pointsEarnRateBaht,
       'pointsRedeemValueBaht': ?pointsRedeemValueBaht,
       'promptPayId': ?promptPayId,

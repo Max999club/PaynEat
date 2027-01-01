@@ -1,5 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: printing route.
 
 import { Router } from 'express';
 import authRoutes from './modules/auth/auth.routes.js';
@@ -20,6 +21,7 @@ import auditLogRoutes from './modules/audit-logs/audit-log.routes.js';
 import customerRoutes from './modules/customers/customer.routes.js';
 import aiAssistantRoutes from './modules/ai-assistant/ai-assistant.routes.js';
 import publicOrderRoutes from './modules/public-order/public-order.routes.js';
+import printingRoutes from './modules/printing/printing.routes.js';
 import receivableRoutes from './modules/receivables/receivable.routes.js';
 import scaleRoutes from './modules/scale/scale.routes.js';
 import erpRoutes from './modules/erp/erp.routes.js';
@@ -49,5 +51,7 @@ router.use('/receivables', receivableRoutes);
 router.use('/scale', scaleRoutes);
 router.use('/erp', erpRoutes);
 router.use('/backups', backupRoutes);
+// POS MaxIT (Modified by MaxIT Chanthaburi, 2027): พิมพ์ใบเสร็จจากหน้าเว็บผ่านเครื่องแม่ข่าย
+router.use('/printing', printingRoutes);
 
 export default router;

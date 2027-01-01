@@ -1,5 +1,7 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: store phone/logo/receipt footer fields and the
+// public store profile route.
 
 import { Router } from 'express';
 import { z } from 'zod';
@@ -18,6 +20,19 @@ const updateSettingsSchema = z
     storeTaxId: z.string().trim().max(20).optional(),
     storeAddress: z.string().trim().max(500).optional(),
     storeBranch: z.string().trim().max(80).optional(),
+    // POS MaxIT: เบอร์ร้านและข้อความท้ายใบเสร็จ — ส่ง "" เพื่อล้างค่า
+    storePhone: z.string().trim().max(30).optional(),
+    receiptFooter: z.string().trim().max(300).optional(),
+    // โลโก้เป็น data URL รูป PNG/JPEG/WebP (แอปย่อรูปก่อนส่ง) — ส่ง "" เพื่อลบโลโก้
+    // จำกัดราว 400 KB หลัง base64 เพราะค่านี้ไปกับคำตอบ GET /settings ทุกครั้ง
+    storeLogo: z
+      .string()
+      .max(400_000, 'โลโก้ใหญ่เกินไป (ไม่เกินประมาณ 300 KB)')
+      .regex(
+        /^(data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+)?$/,
+        'โลโก้ต้องเป็นรูป PNG, JPEG หรือ WebP',
+      )
+      .optional(),
     promptPayId: z.string().trim().max(20).optional(),
     // ขั้นต่ำ 0.01 บาทตรวจใน settings.service.js ให้ได้ข้อความที่บอกขั้นต่ำ (T15 #84)
     pointsEarnRateBaht: z.number().optional(),
@@ -68,6 +83,8 @@ const updateSettingsSchema = z
 
 const router = Router();
 
+// ชื่อร้าน + โลโก้ให้หน้าเข้าสู่ระบบแสดงก่อน login (POS MaxIT) — ไม่มี authenticate โดยตั้งใจ
+router.get('/public-profile', settingsController.publicProfile);
 router.get('/', authenticate, settingsController.get);
 router.patch(
   '/',

@@ -1,5 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: store address/phone/logo/footer on receipts.
 
 import { ApiError } from '../../core/ApiError.js';
 import { toSatang, toBaht } from '../../core/money.js';
@@ -333,6 +334,11 @@ export const paymentService = {
     return {
       store: {
         name: settings.storeName,
+        // POS MaxIT: หัว/ท้ายใบเสร็จ — ว่างได้ทุกช่อง
+        address: settings.storeAddress,
+        phone: settings.storePhone,
+        logo: settings.storeLogo,
+        footer: settings.receiptFooter,
         currency: settings.currency,
         vatRate: settings.vatRate,
         serviceChargeRate: settings.serviceChargeRate,

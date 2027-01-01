@@ -1,5 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: shop logo, address, phone and footer on the receipt.
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -7,6 +8,7 @@ import 'package:get/get.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/state_views.dart';
+import '../../../../core/widgets/store_logo.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../tax_invoice/domain/entities/tax_invoice.dart';
 import '../../../tax_invoice/domain/usecases/tax_invoice_usecases.dart';
@@ -81,19 +83,37 @@ class ReceiptPage extends GetView<ReceiptController> {
                     Center(
                       child: Column(
                         children: [
-                          Icon(
-                            Icons.restaurant_menu_rounded,
-                            size: 30,
-                            color: AppColors.brandInk,
+                          StoreLogo(
+                            dataUrl: receipt.storeLogo,
+                            size: 64,
+                            fallback: Icon(
+                              Icons.restaurant_menu_rounded,
+                              size: 30,
+                              color: AppColors.brandInk,
+                            ),
                           ),
                           const SizedBox(height: 8),
                           Text(
                             receipt.storeName,
+                            textAlign: TextAlign.center,
                             style: const TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w900,
                             ),
                           ),
+                          for (final line in [
+                            receipt.storeAddress,
+                            receipt.storePhone,
+                          ])
+                            if (line != null && line.trim().isNotEmpty)
+                              Text(
+                                line.trim(),
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
                           const SizedBox(height: 2),
                           Text(
                             'payment_receipt_subtitle'.tr,
@@ -375,7 +395,10 @@ class ReceiptPage extends GetView<ReceiptController> {
                     const SizedBox(height: 18),
                     Center(
                       child: Text(
-                        'payment_thank_you_message'.tr,
+                        (receipt.receiptFooter?.trim().isNotEmpty ?? false)
+                            ? receipt.receiptFooter!.trim()
+                            : 'payment_thank_you_message'.tr,
+                        textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 13,
                           color: AppColors.textSecondary,

@@ -1,5 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: shop name and logo in the side menu.
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -9,7 +10,9 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/services/offline_order_queue_service.dart';
 import '../../../../core/services/session_service.dart';
+import '../../../../core/services/store_branding_service.dart';
 import '../../../../core/utils/responsive.dart';
+import '../../../../core/widgets/store_logo.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../backup/presentation/widgets/backup_warning_banner.dart';
@@ -186,22 +189,12 @@ class _AppDrawer extends GetView<HomeController> {
           padding: const EdgeInsets.fromLTRB(24, 24, 16, 12),
           child: Row(
             children: [
-              Icon(
-                Icons.restaurant_menu_rounded,
-                color: AppColors.brandInk,
-                size: 26,
-              ),
+              const _DrawerBrandLogo(),
               const SizedBox(width: 10),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'home_drawer_brand_name'.tr,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
+                  const _DrawerBrandName(),
                   Text(
                     controller.user?.roleLabel ?? '',
                     style: TextStyle(
@@ -447,6 +440,52 @@ class _UserChip extends GetView<HomeController> {
             fontSize: 13,
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// โลโก้ร้านบนเมนูข้าง (POS MaxIT) — ยังไม่ตั้งโลโก้เป็นไอคอนเดิม
+class _DrawerBrandLogo extends StatelessWidget {
+  const _DrawerBrandLogo();
+
+  @override
+  Widget build(BuildContext context) {
+    final icon = Icon(
+      Icons.restaurant_menu_rounded,
+      color: AppColors.brandInk,
+      size: 26,
+    );
+    final branding = StoreBrandingService.maybe;
+    if (branding == null) return icon;
+    return Obx(
+      () => StoreLogo(
+        dataUrl: branding.storeLogo.value,
+        size: 30,
+        fallback: icon,
+      ),
+    );
+  }
+}
+
+/// ชื่อร้านบนเมนูข้าง (POS MaxIT) — ยังไม่ตั้งชื่อร้านเป็นชื่อโปรแกรม
+class _DrawerBrandName extends StatelessWidget {
+  const _DrawerBrandName();
+
+  @override
+  Widget build(BuildContext context) {
+    const style = TextStyle(fontSize: 16, fontWeight: FontWeight.w900);
+    final branding = StoreBrandingService.maybe;
+    if (branding == null) {
+      return Text('home_drawer_brand_name'.tr, style: style);
+    }
+    return Obx(
+      () => Text(
+        branding.storeName.value.trim().isEmpty
+            ? 'home_drawer_brand_name'.tr
+            : branding.storeName.value,
+        style: style,
+        overflow: TextOverflow.ellipsis,
       ),
     );
   }
