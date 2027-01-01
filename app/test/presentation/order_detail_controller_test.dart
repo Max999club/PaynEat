@@ -68,8 +68,14 @@ OrderItem _item(
   status: status,
 );
 
-User _user({String role = UserRole.waiter}) =>
-    User(id: 1, name: 'ทดสอบ', username: 'test', role: role, isActive: true);
+// id ต่างกันตามบทบาท เพราะ Rx ไม่แจ้งค่าใหม่ถ้า User เท่ากันเดิม (เทียบด้วย id)
+User _user({String role = UserRole.waiter}) => User(
+  id: UserRole.all.indexOf(role) + 1,
+  name: 'ทดสอบ',
+  username: 'test',
+  role: role,
+  isActive: true,
+);
 
 void main() {
   late _FakeOrderRepository repository;
