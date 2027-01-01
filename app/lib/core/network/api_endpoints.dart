@@ -1,6 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
-// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: public store profile, print relay, counter QR and clear-test-sales endpoints.
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: public store profile, print relay, counter QR, QR address and clear-test-sales endpoints.
 
 /// รวมทุก path ของ API ไว้ที่เดียว — แก้ครั้งเดียวมีผลทั้งแอป
 class ApiEndpoints {
@@ -104,6 +104,7 @@ class ApiEndpoints {
   // POS MaxIT: QR หน้าร้าน
   static const String counterQr = '/counter-qr';
   static const String counterQrRegenerate = '/counter-qr/regenerate';
+  static const String counterQrAddress = '/counter-qr/address';
   // POS MaxIT: ล้างยอดทดสอบ
   static const String testSalesSummary = '/test-sales/summary';
   static const String testSalesClear = '/test-sales/clear';

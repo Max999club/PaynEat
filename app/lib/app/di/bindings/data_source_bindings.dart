@@ -1,11 +1,12 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
-// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: counter QR and clear-test-sales bindings.
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: counter QR, QR address and clear-test-sales bindings.
 
 import 'package:get/get.dart';
 
 import '../../../core/demo/demo_counter_qr_data_source.dart';
 import '../../../core/demo/demo_data_sources.dart';
+import '../../../core/demo/demo_qr_address_data_source.dart';
 import '../../../core/demo/demo_test_sales_data_source.dart';
 import '../../../core/demo/demo_store.dart';
 import '../../../core/network/api_client.dart';
@@ -26,6 +27,7 @@ import '../../../features/report/data/datasources/report_remote_data_source.dart
 import '../../../features/scale/data/datasources/scale_remote_data_source.dart';
 import '../../../features/self_order/data/datasources/self_order_remote_data_source.dart';
 import '../../../features/settings/data/datasources/counter_qr_remote_data_source.dart';
+import '../../../features/settings/data/datasources/qr_address_remote_data_source.dart';
 import '../../../features/settings/data/datasources/settings_remote_data_source.dart';
 import '../../../features/settings/data/datasources/test_sales_remote_data_source.dart';
 import '../../../features/shift/data/datasources/shift_remote_data_source.dart';
@@ -90,6 +92,10 @@ void bindDataSources() {
   );
   Get.lazyPut<TestSalesRemoteDataSource>(
     () => TestSalesRemoteDataSourceImpl(client),
+    fenix: true,
+  );
+  Get.lazyPut<QrAddressRemoteDataSource>(
+    () => QrAddressRemoteDataSourceImpl(client),
     fenix: true,
   );
   Get.lazyPut<ShiftRemoteDataSource>(
@@ -178,6 +184,10 @@ void _bindDemoDataSources() {
   );
   Get.put<TestSalesRemoteDataSource>(
     const DemoTestSalesDataSource(),
+    permanent: true,
+  );
+  Get.put<QrAddressRemoteDataSource>(
+    DemoQrAddressDataSource(),
     permanent: true,
   );
   Get.put<ShiftRemoteDataSource>(

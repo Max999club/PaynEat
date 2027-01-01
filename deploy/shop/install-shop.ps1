@@ -1,5 +1,6 @@
 # Copyright 2026 Suruch Chakrapeesirisuk
 # SPDX-License-Identifier: Apache-2.0
+# Modified by MaxIT Chanthaburi (POS MaxIT), 2027: lan.env with this PC's LAN addresses for QR links.
 
 # PaynEat for a real restaurant on Windows + Docker Desktop -- no git, no Node, no Flutter, no build.
 #
@@ -129,6 +130,15 @@ function Install-PaynEatShop {
   } else {
     Write-Host '[3/6] Keeping the existing secret key, passwords and data (update only) ...'
   }
+
+  # The API runs inside Docker and cannot see this PC's own addresses, so QR codes made on a screen
+  # opened as localhost would point phones at localhost. Rewritten on every run (update), no secrets.
+  $lanFile = Join-Path $dir 'lan.env'
+  $lanLines = @(
+    '# This PC''s addresses on the shop network, for QR links. Rewritten by every install and update.',
+    "SHOP_LAN_ADDRESSES=$(@(Get-PaynEatLanAddress) -join ',')"
+  )
+  Set-Content -Path $lanFile -Value $lanLines -Encoding ASCII
 
   Write-Host '[4/6] Starting PaynEat ...'
   # The demo (deploy/demo) uses port 8080 too. Stop it, but keep its data in case it is needed again.

@@ -1,5 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: QR links use the shop LAN address.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -10,6 +11,8 @@ import '../../../../app/config/app_config.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/sheet_handle.dart';
+import '../../../settings/presentation/controllers/qr_address_controller.dart';
+import '../../../settings/presentation/widgets/qr_address_picker.dart';
 import '../../domain/entities/dining_table.dart';
 import '../controllers/table_controller.dart';
 
@@ -67,8 +70,17 @@ class _QrContent extends GetView<TableController> {
 
   @override
   Widget build(BuildContext context) {
-    final link = AppConfig.selfOrderLink(qrToken);
+    // POS MaxIT: หน้าจอที่เปิดด้วย localhost ใช้เลข IP ของเครื่องในวง LAN ร้านแทน (ดู QrAddressController)
+    final address = Get.isRegistered<QrAddressController>()
+        ? Get.find<QrAddressController>()
+        : null;
+    if (address == null) {
+      return _content(AppConfig.selfOrderLink(qrToken), null);
+    }
+    return Obx(() => _content(address.tableLink(qrToken), address));
+  }
 
+  Widget _content(String link, QrAddressController? address) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -103,6 +115,12 @@ class _QrContent extends GetView<TableController> {
           icon: const Icon(Icons.link_rounded, size: 18),
           label: Text('table_qr_copy_link_button'.tr),
         ),
+        if (address != null &&
+            controller.canManageQrToken &&
+            !AppConfig.demoMode) ...[
+          const SizedBox(height: 4),
+          QrAddressRow(controller: address),
+        ],
         if (controller.canManageQrToken) ...[
           const SizedBox(height: 8),
           Obx(

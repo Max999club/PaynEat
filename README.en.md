@@ -1159,6 +1159,8 @@ cd app && flutter test test_e2e   # 60 cases — the real app talking to the rea
 - **Counter QR (POS MaxIT)** — walk-in customers scan the shop's single QR, order, and get a queue ticket on their phone that turns
   to "ready" by itself. The bill waits for payment at the counter before it reaches the kitchen. The QR is on the settings page
   (see `docs/DECISIONS.md` #111)
+- **QR codes use the shop network address (POS MaxIT)** — a screen opened as localhost still makes QR codes phones can open, and
+  the address can be picked when the PC has several (see `docs/DECISIONS.md` #114)
 - **Clear test sales (POS MaxIT)** — admins delete trial-run bills before the shop goes live. A backup is made first, and the menu, staff
   and QR codes stay (see `docs/DECISIONS.md` #113)
 - **Dashboard** — today's sales, an hourly chart, payment-method breakdown, and a live store-status counter

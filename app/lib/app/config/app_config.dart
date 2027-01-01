@@ -1,6 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
-// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: product name; counter QR link.
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: product name; counter QR link; QR links use the shop LAN address.
 
 import 'package:flutter/foundation.dart';
 
@@ -77,21 +77,66 @@ class AppConfig {
 
   /// ลิงก์เต็มของหน้าสั่งเองผ่าน QR สำหรับโต๊ะหนึ่ง ๆ — เอาไปเข้ารหัสเป็นภาพ QR ให้ลูกค้าสแกน
   /// (route จริงคือ AppRoutes.selfOrder = '/order/:qrToken' ใช้ hash routing ค่าเริ่มต้นของแอป)
-  static String selfOrderLink(String qrToken) {
-    final base = _selfOrderBaseUrlFromEnv.isNotEmpty
-        ? _selfOrderBaseUrlFromEnv
-        : (kIsWeb ? '${Uri.base.origin}${Uri.base.path}' : baseUrl);
-    final normalized = base.endsWith('/') ? base : '$base/';
+  /// [base] มาจาก [qrBase] (POS MaxIT) ไม่ส่ง = ใช้ที่อยู่ของหน้าที่เปิดอยู่
+  static String selfOrderLink(String qrToken, {String? base}) {
+    final normalized = _withSlash(base ?? qrBase());
     return '$normalized#/order/$qrToken';
   }
 
   /// POS MaxIT: ลิงก์ของ QR หน้าร้าน — หน้า `counter.html` อยู่ข้าง `index.html` ของแอปเว็บ
   /// token อยู่หลัง `#` จึงไม่ไปอยู่ใน log ของเว็บเซิร์ฟเวอร์
-  static String counterOrderLink(String token) {
-    final base = _selfOrderBaseUrlFromEnv.isNotEmpty
-        ? _selfOrderBaseUrlFromEnv
-        : (kIsWeb ? '${Uri.base.origin}${Uri.base.path}' : baseUrl);
-    final normalized = base.endsWith('/') ? base : '$base/';
+  static String counterOrderLink(String token, {String? base}) {
+    final normalized = _withSlash(base ?? qrBase());
     return '${normalized}counter.html#t=$token';
   }
+
+  /// POS MaxIT: ที่อยู่ที่มือถือลูกค้าใช้เปิดหน้า QR
+  ///
+  /// 1. SELF_ORDER_BASE_URL ตอน build 2. ที่อยู่ที่ร้านตั้งไว้ ([saved])
+  /// 3. เปิดหน้าจอด้วย localhost บนเครื่องแม่ข่าย → เลข IP ในวง LAN ที่ตัวติดตั้งหาได้ ([lanAddresses])
+  ///    เพราะ localhost บนมือถือคือตัวมือถือเอง สแกนแล้วเปิดไม่ได้
+  /// 4. ที่อยู่ของหน้าที่เปิดอยู่
+  static String qrBase({
+    String? saved,
+    List<String> lanAddresses = const [],
+    Uri? page,
+    bool? isWeb,
+  }) {
+    if (_selfOrderBaseUrlFromEnv.isNotEmpty) return _selfOrderBaseUrlFromEnv;
+    if (saved != null && saved.isNotEmpty) return saved;
+    if (!(isWeb ?? kIsWeb)) return baseUrl;
+    final current = page ?? Uri.base;
+    final lan = preferredLanAddress(lanAddresses);
+    if (isLoopbackHost(current.host) && lan != null) {
+      return lanBase(lan, page: current);
+    }
+    return '${current.origin}${current.path}';
+  }
+
+  /// `http://<ip>:<พอร์ตเดียวกับหน้าที่เปิดอยู่>/<path เดียวกัน>`
+  static String lanBase(String address, {Uri? page}) {
+    final current = page ?? Uri.base;
+    final port = current.hasPort ? ':${current.port}' : '';
+    final path = current.path.isEmpty ? '/' : current.path;
+    return 'http://$address$port$path';
+  }
+
+  static bool isLoopbackHost(String host) =>
+      host == 'localhost' ||
+      host.startsWith('127.') ||
+      host == '::1' ||
+      host == '[::1]';
+
+  /// เครื่องแม่ข่ายอาจมีหลายเลข (Wi-Fi ร้าน, สาย LAN, มือถือปล่อยเน็ต) — วง 192.168.x.x มักเป็นเราเตอร์ร้าน
+  static String? preferredLanAddress(List<String> addresses) {
+    if (addresses.isEmpty) return null;
+    for (final prefix in ['192.168.', '10.', '172.']) {
+      for (final address in addresses) {
+        if (address.startsWith(prefix)) return address;
+      }
+    }
+    return addresses.first;
+  }
+
+  static String _withSlash(String base) => base.endsWith('/') ? base : '$base/';
 }

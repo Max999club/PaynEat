@@ -1,6 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
-// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: counter QR and clear-test-sales bindings.
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: counter QR, QR address and clear-test-sales bindings.
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -48,10 +48,12 @@ import '../../../report/presentation/pages/reports_page.dart';
 import '../../../erp_connection/domain/usecases/erp_connection_usecases.dart';
 import '../../../erp_connection/presentation/controllers/erp_connection_controller.dart';
 import '../../../settings/domain/usecases/counter_qr_usecases.dart';
+import '../../../settings/domain/usecases/qr_address_usecases.dart';
 import '../../../settings/domain/usecases/settings_usecases.dart';
 import '../../../settings/domain/usecases/test_sales_usecases.dart';
 import '../../../settings/presentation/controllers/counter_qr_controller.dart';
 import '../../../settings/presentation/controllers/printer_settings_controller.dart';
+import '../../../settings/presentation/controllers/qr_address_controller.dart';
 import '../../../settings/presentation/controllers/settings_controller.dart';
 import '../../../settings/presentation/controllers/test_sales_controller.dart';
 import '../../../settings/presentation/pages/settings_page.dart';
@@ -217,6 +219,14 @@ class HomeBinding extends Bindings {
       () => CounterQrController(
         getToken: Get.find<GetCounterQrTokenUseCase>(),
         regenerateToken: Get.find<RegenerateCounterQrTokenUseCase>(),
+      ),
+      fenix: true,
+    );
+    // POS MaxIT: ที่อยู่ของ QR หน้าร้านและ QR โต๊ะ (ผู้ดูแลและผู้จัดการ)
+    Get.lazyPut(
+      () => QrAddressController(
+        getAddress: Get.find<GetQrAddressUseCase>(),
+        saveAddress: Get.find<SaveQrAddressUseCase>(),
       ),
       fenix: true,
     );

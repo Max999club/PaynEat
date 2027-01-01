@@ -1,6 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
-// Added by MaxIT Chanthaburi (POS MaxIT), 2027: counter QR ordering.
+// Added by MaxIT Chanthaburi (POS MaxIT), 2027: counter QR ordering; QR address setting.
 
 import { Router } from 'express';
 import { authenticate, authorize } from '../../middlewares/auth.js';
@@ -12,6 +12,7 @@ import {
   counterTicketParamSchema,
   counterTokenParamSchema,
   createCounterOrderSchema,
+  qrAddressSchema,
 } from './counter-order.schema.js';
 
 /**
@@ -62,6 +63,16 @@ counterPublicRouter.post(
 
 /** ผู้ดูแลและผู้จัดการดูหรือเปลี่ยน QR หน้าร้าน ที่หน้าตั้งค่า */
 export const counterAdminRouter = Router();
-counterAdminRouter.use(authenticate, authorize('admin', 'manager'));
-counterAdminRouter.get('/', counterOrderController.getToken);
-counterAdminRouter.post('/regenerate', counterOrderController.regenerateToken);
+counterAdminRouter.use(authenticate);
+const manageQr = authorize('admin', 'manager');
+counterAdminRouter.get('/', manageQr, counterOrderController.getToken);
+counterAdminRouter.post('/regenerate', manageQr, counterOrderController.regenerateToken);
+// ที่อยู่ของ QR (หน้าร้านและโต๊ะ) — ใช้ตอนเปิดหน้าจอบนเครื่องแม่ข่ายด้วย localhost ซึ่งมือถือเปิดไม่ได้
+// พนักงานทุกคนที่เปิดดู QR โต๊ะอ่านได้ (เป็นแค่เลข IP ในวง LAN ร้าน) แต่เปลี่ยนได้เฉพาะผู้ดูแลและผู้จัดการ
+counterAdminRouter.get('/address', counterOrderController.getQrAddress);
+counterAdminRouter.put(
+  '/address',
+  manageQr,
+  validate({ body: qrAddressSchema }),
+  counterOrderController.setQrAddress,
+);
