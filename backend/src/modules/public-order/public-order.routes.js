@@ -1,5 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: queue board route.
 
 import { Router } from 'express';
 import { validate } from '../../middlewares/validate.js';
@@ -38,6 +39,15 @@ router.get(
   validate({ params: qrTokenParamSchema }),
   publicOrderController.getMenu,
 );
+// POS MaxIT: จอเรียกคิว (app/web/queue.html) ถามทุก 3 วินาที — ได้แค่เลขคิวของวันนี้กับชื่อร้าน
+// จำกัดต่อเครื่องกว้าง ๆ กันเครื่องเดียวยิงถี่ผิดปกติ (จอเดียวถาม 20 ครั้ง/นาที)
+const queueBoardPerClient = rateLimit({
+  windowMs: 60 * 1000,
+  max: 120,
+  keyFn: (req) => req.ip ?? 'unknown',
+});
+router.get('/queue-board', queueBoardPerClient, publicOrderController.queueBoard);
+
 router.post(
   '/tables/:qrToken/items',
   validate({ params: qrTokenParamSchema, body: addPublicItemsSchema }),

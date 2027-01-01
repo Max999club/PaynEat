@@ -1,5 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: takeaway queue number on the ticket header.
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -66,10 +67,17 @@ class KitchenTicketCard extends StatelessWidget {
                       ? 'kitchen_table_label'.trParams({
                           'table': item.tableName!,
                         })
+                      // POS MaxIT: ร้านแบบยืนรอคิวเรียกลูกค้าด้วยเลขคิว จึงโชว์เลขคิวแทนคำว่า "กลับบ้าน"
+                      : item.queueNumber != null
+                      ? 'order_queue_number_label'.trParams({
+                          'number': '${item.queueNumber}',
+                        })
                       : OrderType.label(item.orderType ?? OrderType.takeaway),
                   style: TextStyle(
                     fontWeight: FontWeight.w800,
-                    fontSize: 13.5,
+                    fontSize: item.tableName == null && item.queueNumber != null
+                        ? 16
+                        : 13.5,
                     color: accentInk,
                   ),
                 ),

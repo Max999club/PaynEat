@@ -1,6 +1,7 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
-// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: store address/phone and receipt footer on printed receipts; product name.
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: store address/phone and receipt footer on printed receipts; product name;
+// large takeaway queue number.
 
 import 'package:esc_pos_utils_plus/esc_pos_utils_plus.dart';
 import 'package:get/get.dart';
@@ -55,6 +56,24 @@ class ReceiptTicketBuilder {
       ),
     );
     bytes.addAll(generator.hr(linesAfter: 1));
+
+    // POS MaxIT: ร้านแบบยืนรอคิว ลูกค้าถือใบเสร็จไว้ดูเลขคิว จึงพิมพ์เลขคิวตัวใหญ่ไว้บนสุด
+    if (order.queueNumber != null) {
+      bytes.addAll(
+        generator.text(
+          'order_queue_number_label'.trParams({
+            'number': '${order.queueNumber}',
+          }),
+          styles: const PosStyles(
+            align: PosAlign.center,
+            bold: true,
+            height: PosTextSize.size3,
+            width: PosTextSize.size3,
+          ),
+        ),
+      );
+      bytes.addAll(generator.hr(linesAfter: 1));
+    }
 
     bytes.addAll(
       generator.text(

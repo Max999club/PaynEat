@@ -1,5 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: store-day takeaway queue numbers, paid takeaway orders on the kitchen screen and the queue board.
 
 import { ApiError } from '../../core/ApiError.js';
 import { resolveBranchIdForWrite } from '../../core/branchScope.js';
@@ -10,6 +11,7 @@ import { emit, EVENTS, ROOMS } from '../../realtime/socket.js';
 import { menuRepository } from '../menu/menu.repository.js';
 import { tableRepository } from '../tables/table.repository.js';
 import { settingsService } from '../settings/settings.service.js';
+import { storeClock } from '../settings/storeClock.js';
 import { promotionRepository } from '../promotions/promotion.repository.js';
 import { ingredientService } from '../ingredients/ingredient.service.js';
 import { auditLogService } from '../audit-logs/audit-log.service.js';
@@ -49,6 +51,9 @@ const furthestKitchenStage = (reached, status) =>
 
 /** ครัวเคยลงมือทำรายการนี้แล้วหรือยัง — นับรวมรายการที่ถูกเลิกทำถอยกลับไป pending ด้วย */
 const kitchenStarted = (item) => item.status !== 'pending' || item.kitchen_reached != null;
+
+/** เวลาเริ่มวันของร้าน (UTC, ISO) ตามเขตเวลาที่ตั้งไว้ (POS MaxIT) */
+const storeDayStart = () => storeClock.dayRange(storeClock.today()).start;
 
 const assertOrderMutable = (order) => {
   if (!MUTABLE_ORDER_STATUSES.includes(order.status)) {
@@ -410,7 +415,8 @@ export const orderService = {
         note: payload.note,
         // เลขคิวรับอาหารเฉพาะ takeaway (ดู docs/tickets/10-takeaway-delivery-flow.md) — delivery
         // ไม่มีคนมายืนรอคิวหน้าร้าน ไรเดอร์อ้างอิงจาก code แทน
-        queueNumber: payload.type === 'takeaway' ? orderRepository.nextQueueNumber() : null,
+        queueNumber:
+          payload.type === 'takeaway' ? orderRepository.nextQueueNumber(storeDayStart()) : null,
         branchId,
       });
       for (const item of itemRows) orderRepository.addItem(order.id, item);
@@ -1033,9 +1039,38 @@ export const orderService = {
     return dto;
   },
 
-  /** คิวครัว (KDS) — รายการที่ถูกส่งครัวแล้วและยังไม่เสิร์ฟ */
+  /** คิวครัว (KDS) — รายการที่ถูกส่งครัวแล้วและยังไม่เสิร์ฟ รวมบิลกลับบ้านของวันนี้ที่จ่ายก่อนทำ (POS MaxIT) */
   kitchenQueue(statuses = ['pending', 'cooking', 'ready']) {
-    return orderRepository.findItemsByStatuses(statuses).map(toOrderItemDto);
+    return orderRepository
+      .findItemsByStatuses(statuses, { paidTakeawaySince: storeDayStart() })
+      .map(toOrderItemDto);
+  },
+
+  /**
+   * จอเรียกคิว (POS MaxIT) — เลขคิวกลับบ้านของวันนี้แยกเป็น "กำลังทำ" กับ "เสร็จแล้ว รอรับ"
+   * เสร็จ = ทุกรายการที่ไม่ยกเลิกอยู่ที่ ready หรือ served และยังมีอย่างน้อยหนึ่งรายการที่ ready (ยังไม่ได้รับ)
+   * เสิร์ฟครบแล้ว = ลูกค้ารับไปแล้ว หายจากจอ
+   */
+  queueBoard() {
+    const preparing = [];
+    const ready = [];
+    for (const order of orderRepository.findTakeawayQueueSince(storeDayStart())) {
+      const active = orderRepository
+        .findItems(order.id)
+        .filter((item) => item.status !== 'cancelled');
+      if (active.length === 0 || active.every((item) => item.status === 'served')) continue;
+      if (active.every((item) => item.status === 'ready' || item.status === 'served')) {
+        ready.push(order.queue_number);
+      } else {
+        preparing.push(order.queue_number);
+      }
+    }
+    return {
+      storeName: settingsService.get().storeName,
+      preparing: preparing.slice(-40),
+      // เลขที่เพิ่งเสร็จล่าสุดอยู่ท้าย — จอแสดง 12 เลขล่าสุด กันร้านที่ไม่กดเสิร์ฟมีเลขค้างเต็มจอ
+      ready: ready.slice(-12),
+    };
   },
 };
 

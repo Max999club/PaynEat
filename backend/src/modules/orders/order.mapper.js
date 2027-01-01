@@ -1,5 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: queue number on kitchen items.
 
 import { toBaht } from '../../core/money.js';
 
@@ -37,6 +38,8 @@ export const toOrderItemDto = (row) => {
     orderCode: row.order_code,
     tableName: row.table_name,
     orderType: row.order_type,
+    // POS MaxIT: เลขคิวของบิลกลับบ้าน ให้จอครัวเรียกคิวแทนเลขโต๊ะ
+    queueNumber: row.queue_number ?? null,
   };
 };
 
