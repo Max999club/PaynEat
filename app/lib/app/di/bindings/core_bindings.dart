@@ -4,8 +4,10 @@
 
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:get/get.dart';
 
+import '../../config/app_config.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_endpoints.dart';
 import '../../../core/network/socket_client.dart';
@@ -52,11 +54,13 @@ void bindCoreServices(StorageService storage) {
     ),
     fenix: true,
   );
-  // POS MaxIT: ชื่อร้านกับโลโก้ของร้านที่หน้าเข้าสู่ระบบและเมนูข้าง
-  Get.put<StoreBrandingService>(
+  // POS MaxIT: ชื่อร้านกับโลโก้ของร้านที่หน้าเข้าสู่ระบบและเมนูข้าง — โหลดก่อน login เฉพาะเว็บ
+  // (ชุดร้านใช้หน้าเว็บทุกเครื่อง) แอป Android/เทสต์จึงไม่ยิงคำขอตอนเปิดแอป และได้ชื่อร้านตอนบันทึกตั้งค่า
+  final branding = Get.put<StoreBrandingService>(
     StoreBrandingService(client: Get.find<ApiClient>()),
     permanent: true,
-  ).refreshProfile();
+  );
+  if (kIsWeb && !AppConfig.demoMode) branding.refreshProfile();
   Get.lazyPut<CameraBarcodeScanner>(
     () => const MobileCameraBarcodeScanner(),
     fenix: true,
