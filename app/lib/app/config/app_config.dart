@@ -1,6 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
-// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: product name.
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: product name; counter QR link.
 
 import 'package:flutter/foundation.dart';
 
@@ -83,5 +83,15 @@ class AppConfig {
         : (kIsWeb ? '${Uri.base.origin}${Uri.base.path}' : baseUrl);
     final normalized = base.endsWith('/') ? base : '$base/';
     return '$normalized#/order/$qrToken';
+  }
+
+  /// POS MaxIT: ลิงก์ของ QR หน้าร้าน — หน้า `counter.html` อยู่ข้าง `index.html` ของแอปเว็บ
+  /// token อยู่หลัง `#` จึงไม่ไปอยู่ใน log ของเว็บเซิร์ฟเวอร์
+  static String counterOrderLink(String token) {
+    final base = _selfOrderBaseUrlFromEnv.isNotEmpty
+        ? _selfOrderBaseUrlFromEnv
+        : (kIsWeb ? '${Uri.base.origin}${Uri.base.path}' : baseUrl);
+    final normalized = base.endsWith('/') ? base : '$base/';
+    return '${normalized}counter.html#t=$token';
   }
 }

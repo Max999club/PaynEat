@@ -1,5 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: counter QR bindings.
 
 import 'package:get/get.dart';
 
@@ -46,8 +47,11 @@ import '../../../features/scale/data/datasources/scale_remote_data_source.dart';
 import '../../../features/scale/data/repositories/scale_repository_impl.dart';
 import '../../../features/scale/domain/repositories/scale_repository.dart';
 import '../../../features/self_order/domain/repositories/self_order_repository.dart';
+import '../../../features/settings/data/datasources/counter_qr_remote_data_source.dart';
 import '../../../features/settings/data/datasources/settings_remote_data_source.dart';
+import '../../../features/settings/data/repositories/counter_qr_repository_impl.dart';
 import '../../../features/settings/data/repositories/settings_repository_impl.dart';
+import '../../../features/settings/domain/repositories/counter_qr_repository.dart';
 import '../../../features/settings/domain/repositories/settings_repository.dart';
 import '../../../features/shift/data/datasources/shift_remote_data_source.dart';
 import '../../../features/shift/data/repositories/shift_repository_impl.dart';
@@ -109,6 +113,10 @@ void bindRepositories(StorageService storage) {
   );
   Get.lazyPut<SettingsRepository>(
     () => SettingsRepositoryImpl(Get.find<SettingsRemoteDataSource>()),
+    fenix: true,
+  );
+  Get.lazyPut<CounterQrRepository>(
+    () => CounterQrRepositoryImpl(Get.find<CounterQrRemoteDataSource>()),
     fenix: true,
   );
   Get.lazyPut<ShiftRepository>(

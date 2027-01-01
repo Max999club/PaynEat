@@ -1156,6 +1156,9 @@ cd app && flutter test test_e2e   # 60 cases — the real app talking to the rea
 - **Stand-and-wait shops (POS MaxIT)** — shops without tables use takeaway orders. The receipt and kitchen screen show a large queue
   number, orders paid up front stay on the kitchen screen, and customers watch a queue board at `/queue.html` on a phone or TV
   (see `docs/DECISIONS.md` #110)
+- **Counter QR (POS MaxIT)** — walk-in customers scan the shop's single QR, order, and get a queue ticket on their phone that turns
+  to "ready" by itself. The bill waits for payment at the counter before it reaches the kitchen. The QR is on the settings page
+  (see `docs/DECISIONS.md` #111)
 - **Dashboard** — today's sales, an hourly chart, payment-method breakdown, and a live store-status counter
   (the store's current state; historical data and best sellers are on the **Reports** page)
 - **Historical reports** — select any date range to view daily totals, best sellers (items sold by weight

@@ -1,6 +1,7 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
-// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: receipt header/footer settings and credits.
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: receipt header/footer settings and credits;
+// counter QR card.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -19,8 +20,10 @@ import '../../../../core/widgets/store_logo.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../backup/presentation/widgets/backup_card.dart';
 import '../../../erp_connection/presentation/widgets/erp_connection_card.dart';
+import '../controllers/counter_qr_controller.dart';
 import '../controllers/printer_settings_controller.dart';
 import '../controllers/settings_controller.dart';
+import '../widgets/counter_qr_card.dart';
 import '../widgets/store_logo_picker.dart';
 import '../widgets/time_zone_field.dart';
 
@@ -442,6 +445,14 @@ class SettingsPage extends GetView<SettingsController> {
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 620),
               child: const BackupCard(),
+            ),
+          ],
+          // POS MaxIT: QR หน้าร้าน — ลงทะเบียนไว้ใน HomeBinding เทสต์ที่สร้างหน้านี้ลำพังจึงไม่เห็นการ์ดนี้
+          if (Get.isRegistered<CounterQrController>()) ...[
+            const SizedBox(height: 12),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 620),
+              child: const CounterQrCard(),
             ),
           ],
           const SizedBox(height: 12),

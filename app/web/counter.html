@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<!--
+  Copyright 2026 Suruch Chakrapeesirisuk
+  SPDX-License-Identifier: Apache-2.0
+  Added by MaxIT Chanthaburi (POS MaxIT), 2027: counter QR page for walk-in customers.
+
+  หน้าสั่งเองของลูกค้าหน้าร้าน — เปิดจาก QR หน้าร้าน (http://<IP เครื่องแม่ข่าย>:8080/counter.html#t=<token>)
+  ลูกค้าเลือกเมนู ส่งออเดอร์ แล้วได้บัตรคิวบนมือถือ บิลรอชำระที่เคาน์เตอร์ ครัวเริ่มทำหลังแคชเชียร์รับเงิน
+  บัตรคิวถามสถานะทุก 4 วินาที และเก็บไว้ในเครื่อง รีเฟรชหน้าแล้วยังอยู่
+-->
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>สั่งอาหาร</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --brand: #ea580c;
+      --brand-ink: #9a3412;
+      --ok: #16a34a;
+      --warn: #d97706;
+      --danger: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Sarabun", "Noto Sans Thai", "Leelawadee UI", Tahoma, system-ui, sans-serif;
+      font-size: 16px;
+      padding-bottom: 96px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 16px 8px;
+    }
+    #store { font-size: 20px; font-weight: 800; }
+    #subtitle { color: var(--muted); font-size: 13px; margin-top: 2px; }
+    #chips { display: flex; gap: 8px; overflow-x: auto; padding: 10px 0 2px; scrollbar-width: none; }
+    #chips::-webkit-scrollbar { display: none; }
+    .chip {
+      flex: none;
+      border: 1px solid var(--line);
+      background: var(--card);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font: inherit;
+      font-size: 14px;
+      color: var(--text);
+    }
+    .chip.active { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 700; }
+    main { padding: 12px 16px; }
+    .menu { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+    .item {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      font: inherit;
+      color: inherit;
+      padding: 0;
+    }
+    .item img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #f3f4f6; display: block; }
+    .item .body { padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .item .name { font-weight: 700; line-height: 1.25; }
+    .item .price { color: var(--brand-ink); font-weight: 800; margin-top: auto; }
+    .badge { font-size: 11px; color: var(--brand-ink); font-weight: 700; }
+    .empty, .note { color: var(--muted); text-align: center; padding: 24px 8px; }
+    .btn {
+      font: inherit;
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-weight: 800;
+      background: var(--brand);
+      color: #fff;
+      width: 100%;
+    }
+    .btn.secondary { background: #eef0f3; color: var(--text); }
+    .btn:disabled { opacity: 0.55; }
+    #cartbar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+      background: var(--card);
+      border-top: 1px solid var(--line);
+      display: none;
+      z-index: 6;
+    }
+    #cartbar.show { display: block; }
+    .sheet-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.45);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 10;
+    }
+    .sheet-bg.show { display: flex; }
+    .sheet {
+      background: var(--card);
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      overflow-y: auto;
+      border-radius: 18px 18px 0 0;
+      padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+    }
+    .sheet h3 { margin: 0 0 4px; font-size: 18px; }
+    .group { margin-top: 14px; }
+    .group-title { font-weight: 700; margin-bottom: 6px; }
+    .group-title small { color: var(--muted); font-weight: 400; }
+    .opt {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 4px;
+      border-bottom: 1px solid var(--line);
+    }
+    .opt input { width: 20px; height: 20px; accent-color: var(--brand); }
+    .opt span { flex: 1; }
+    .qty { display: flex; align-items: center; gap: 14px; justify-content: center; margin: 16px 0; }
+    .qty button {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      background: var(--card);
+      font-size: 22px;
+      font-weight: 700;
+    }
+    .qty b { min-width: 2ch; text-align: center; font-size: 20px; }
+    textarea {
+      width: 100%;
+      font: inherit;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-top: 12px;
+      resize: vertical;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .row .grow { flex: 1; min-width: 0; }
+    .row .sub { color: var(--muted); font-size: 13px; }
+    .row .amount { font-weight: 700; }
+    .mini { display: flex; align-items: center; gap: 8px; }
+    .mini button {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      background: var(--card);
+      font-size: 18px;
+    }
+    .total { display: flex; justify-content: space-between; font-weight: 800; font-size: 18px; margin: 14px 0; }
+    .error { color: var(--danger); margin: 8px 0; text-align: center; }
+    #ticket { display: none; padding: 16px; }
+    .ticket-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 20px 16px;
+      text-align: center;
+    }
+    .ticket-label { color: var(--muted); font-size: 15px; }
+    .ticket-number { font-size: 84px; font-weight: 900; line-height: 1.05; font-variant-numeric: tabular-nums; }
+    .stage {
+      margin: 14px 0 6px;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 19px;
+      font-weight: 800;
+    }
+    .stage.awaiting_payment { background: #fff7ed; color: var(--brand-ink); }
+    .stage.preparing { background: #fffbeb; color: #92400e; }
+    .stage.ready { background: #dcfce7; color: #14532d; animation: pulse 1.2s ease-in-out infinite; }
+    .stage.picked_up { background: #eef0f3; color: var(--muted); }
+    .stage.cancelled { background: #fee2e2; color: var(--danger); }
+    @keyframes pulse { 50% { transform: scale(1.03); } }
+    .stage-help { color: var(--muted); font-size: 14px; margin-bottom: 10px; }
+    .ticket-items { text-align: left; margin-top: 10px; }
+    .offline { display: none; color: var(--danger); font-size: 13px; margin-top: 8px; }
+    .is-offline .offline { display: block; }
+    footer { text-align: center; color: var(--muted); font-size: 12px; padding: 16px; }
+  </style>
+</head>
+<body>
+  <header id="top">
+    <div id="store">กำลังโหลด…</div>
+    <div id="subtitle">สั่งเอง แล้วชำระเงินที่เคาน์เตอร์</div>
+    <div id="chips"></div>
+  </header>
+
+  <main id="menuView">
+    <div id="menu" class="menu"></div>
+    <div id="menuMessage" class="empty" hidden></div>
+  </main>
+
+  <section id="ticket">
+    <div class="ticket-card">
+      <div class="ticket-label">เลขคิวของคุณ</div>
+      <div class="ticket-number" id="tNumber">-</div>
+      <div class="stage" id="tStage"></div>
+      <div class="stage-help" id="tHelp"></div>
+      <div class="total"><span>ยอดรวม</span><span id="tTotal">-</span></div>
+      <div class="ticket-items" id="tItems"></div>
+      <div class="offline">ต่อเครื่องของร้านไม่ได้ กำลังลองใหม่…</div>
+    </div>
+    <div style="height:12px"></div>
+    <button class="btn secondary" id="newOrder" type="button">สั่งรายการใหม่</button>
+  </section>
+
+  <div id="cartbar">
+    <button class="btn" id="openCart" type="button"></button>
+  </div>
+
+  <div class="sheet-bg" id="itemSheetBg">
+    <div class="sheet" id="itemSheet"></div>
+  </div>
+  <div class="sheet-bg" id="cartSheetBg">
+    <div class="sheet" id="cartSheet"></div>
+  </div>
+
+  <footer>POS MaxIT</footer>
+
+  <script>
+    (function () {
+      'use strict';
+      var API = '/api/v1';
+      var STORAGE_KEY = 'posmaxit.counter.ticket';
+      var POLL_MS = 4000;
+
+      var hash = new URLSearchParams(location.hash.replace(/^#/, ''));
+      var token = hash.get('t') || '';
+
+      var state = {
+        categories: [],
+        items: [],
+        category: null,
+        cart: [],
+        submitting: false,
+        ticket: null,
+        lastStage: null,
+        pollTimer: null,
+        audio: null,
+      };
+
+      function $(id) { return document.getElementById(id); }
+      function el(tag, className, text) {
+        var node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined && text !== null) node.textContent = String(text);
+        return node;
+      }
+      function money(value) {
+        var n = Number(value) || 0;
+        return '฿' + n.toLocaleString('th-TH', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+      }
+      function safeImage(url) {
+        if (typeof url !== 'string') return null;
+        return /^(data:image\/(png|jpe?g|webp|gif);base64,|\/|https?:\/\/)/i.test(url) ? url : null;
+      }
+
+      function request(method, path, body) {
+        var options = {
+          method: method,
+          headers: { 'Accept-Language': 'th', 'Content-Type': 'application/json' },
+          cache: 'no-store',
+        };
+        if (body) options.body = JSON.stringify(body);
+        return fetch(API + path, options).then(function (res) {
+          return res.json().catch(function () { return {}; }).then(function (json) {
+            if (!res.ok) {
+              var message = (json && json.error && json.error.message) || 'เกิดข้อผิดพลาด กรุณาลองใหม่';
+              var error = new Error(message);
+              error.status = res.status;
+              throw error;
+            }
+            return json.data;
+          });
+        });
+      }
+
+      // ---------------------------------------------------------------- บัตรคิว
+      function saveTicket(ticket) {
+        try {
+          if (ticket) localStorage.setItem(STORAGE_KEY, ticket);
+          else localStorage.removeItem(STORAGE_KEY);
+        } catch (e) { /* โหมดส่วนตัวบางเครื่องเก็บไม่ได้ */ }
+      }
+      function storedTicket() {
+        try { return localStorage.getItem(STORAGE_KEY); } catch (e) { return null; }
+      }
+
+      var STAGES = {
+        awaiting_payment: {
+          title: 'รอชำระเงินที่เคาน์เตอร์',
+          help: 'แจ้งเลขคิวนี้กับพนักงานแล้วชำระเงิน ครัวจะเริ่มทำหลังชำระเงิน',
+        },
+        preparing: { title: 'กำลังทำ', help: 'รอสักครู่ เลขคิวจะขึ้นว่าเสร็จแล้วเมื่อพร้อมรับ' },
+        ready: { title: 'เสร็จแล้ว รับได้เลย', help: 'แสดงเลขคิวนี้ที่เคาน์เตอร์เพื่อรับอาหาร' },
+        picked_up: { title: 'รับอาหารแล้ว ขอบคุณครับ', help: '' },
+        cancelled: { title: 'ออเดอร์นี้ถูกยกเลิก', help: 'สอบถามพนักงานที่เคาน์เตอร์ได้' },
+      };
+
+      function alertReady() {
+        try {
+          if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
+          var ctx = state.audio;
+          if (!ctx) return;
+          var now = ctx.currentTime;
+          [0, 0.35].forEach(function (offset, index) {
+            var osc = ctx.createOscillator();
+            var gain = ctx.createGain();
+            osc.frequency.value = index === 0 ? 880 : 660;
+            gain.gain.setValueAtTime(0.0001, now + offset);
+            gain.gain.exponentialRampToValueAtTime(0.6, now + offset + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.3);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + offset);
+            osc.stop(now + offset + 0.32);
+          });
+        } catch (e) { /* ไม่มีเสียงก็ยังเห็นบนจอ */ }
+      }
+
+      function renderTicket(data) {
+        $('tNumber').textContent = data.queueNumber != null ? String(data.queueNumber) : '-';
+        var stage = STAGES[data.stage] || STAGES.preparing;
+        var stageEl = $('tStage');
+        stageEl.className = 'stage ' + data.stage;
+        stageEl.textContent = stage.title;
+        $('tHelp').textContent = stage.help;
+        $('tTotal').textContent = money(data.total);
+        var list = $('tItems');
+        list.textContent = '';
+        (data.items || []).forEach(function (item) {
+          var row = el('div', 'row');
+          var grow = el('div', 'grow');
+          grow.appendChild(el('div', '', item.quantity + ' × ' + item.name));
+          var extra = (item.options || []).join(', ');
+          if (item.note) extra = extra ? extra + ' · ' + item.note : item.note;
+          if (extra) grow.appendChild(el('div', 'sub', extra));
+          row.appendChild(grow);
+          row.appendChild(el('div', 'amount', money(item.lineTotal)));
+          list.appendChild(row);
+        });
+        if (state.lastStage && state.lastStage !== 'ready' && data.stage === 'ready') alertReady();
+        state.lastStage = data.stage;
+        document.title = 'คิว ' + data.queueNumber + ' · ' + stage.title;
+      }
+
+      function pollTicket() {
+        clearTimeout(state.pollTimer);
+        if (!state.ticket) return;
+        request('GET', '/public/counter/orders/' + encodeURIComponent(state.ticket))
+          .then(function (data) {
+            $('ticket').classList.remove('is-offline');
+            renderTicket(data);
+            if (data.stage !== 'picked_up' && data.stage !== 'cancelled') {
+              state.pollTimer = setTimeout(pollTicket, POLL_MS);
+            }
+          })
+          .catch(function (error) {
+            if (error.status === 404) {
+              saveTicket(null);
+              state.ticket = null;
+              showMenu();
+              return;
+            }
+            $('ticket').classList.add('is-offline');
+            state.pollTimer = setTimeout(pollTicket, POLL_MS);
+          });
+      }
+
+      function showTicket(ticket, data) {
+        state.ticket = ticket;
+        saveTicket(ticket);
+        $('menuView').style.display = 'none';
+        $('chips').style.display = 'none';
+        $('cartbar').classList.remove('show');
+        $('ticket').style.display = 'block';
+        window.scrollTo(0, 0);
+        if (data) renderTicket(data);
+        pollTicket();
+      }
+
+      function showMenu() {
+        clearTimeout(state.pollTimer);
+        $('ticket').style.display = 'none';
+        $('menuView').style.display = '';
+        $('chips').style.display = '';
+        renderCartBar();
+        if (!state.items.length) loadMenu();
+      }
+
+      $('newOrder').addEventListener('click', function () {
+        showMenu();
+      });
+
+      // ---------------------------------------------------------------- เมนู
+      function renderChips() {
+        var chips = $('chips');
+        chips.textContent = '';
+        var all = [{ id: null, name: 'ทั้งหมด' }].concat(
+          state.categories.filter(function (category) {
+            return state.items.some(function (item) { return item.categoryId === category.id; });
+          }),
+        );
+        all.forEach(function (category) {
+          var chip = el('button', 'chip' + (state.category === category.id ? ' active' : ''), category.name);
+          chip.type = 'button';
+          chip.addEventListener('click', function () {
+            state.category = category.id;
+            renderChips();
+            renderMenu();
+          });
+          chips.appendChild(chip);
+        });
+      }
+
+      function renderMenu() {
+        var menu = $('menu');
+        menu.textContent = '';
+        var items = state.items.filter(function (item) {
+          return state.category === null || item.categoryId === state.category;
+        });
+        $('menuMessage').hidden = items.length > 0;
+        $('menuMessage').textContent = items.length ? '' : 'ยังไม่มีเมนูในหมวดนี้';
+        items.forEach(function (item) {
+          var card = el('button', 'item');
+          card.type = 'button';
+          var image = safeImage(item.imageUrl);
+          if (image) {
+            var img = document.createElement('img');
+            img.loading = 'lazy';
+            img.alt = '';
+            img.src = image;
+            card.appendChild(img);
+          }
+          var body = el('div', 'body');
+          if (item.isRecommended) body.appendChild(el('div', 'badge', 'แนะนำ'));
+          body.appendChild(el('div', 'name', item.name));
+          body.appendChild(el('div', 'price', money(item.price)));
+          card.appendChild(body);
+          card.addEventListener('click', function () { openItem(item); });
+          menu.appendChild(card);
+        });
+      }
+
+      function loadMenu() {
+        $('menuMessage').hidden = false;
+        $('menuMessage').textContent = 'กำลังโหลดเมนู…';
+        return request('GET', '/public/counter/' + encodeURIComponent(token) + '/menu')
+          .then(function (data) {
+            state.categories = data.categories || [];
+            state.items = data.items || [];
+            renderChips();
+            renderMenu();
+          })
+          .catch(function (error) {
+            $('menuMessage').hidden = false;
+            $('menuMessage').textContent = error.message;
+          });
+      }
+
+      // ---------------------------------------------------------------- เลือกตัวเลือก
+      function groupLimits(group) {
+        var max = Number(group.maxSelect) || 0;
+        var min = Number(group.minSelect) || 0;
+        if (group.isRequired && min < 1) min = 1;
+        return { min: min, max: max };
+      }
+
+      function openItem(item) {
+        var groups = item.optionGroups || [];
+        var chosen = {};
+        groups.forEach(function (group) {
+          chosen[group.id] = group.options
+            .filter(function (option) { return option.isDefault; })
+            .map(function (option) { return option.id; });
+        });
+        var quantity = 1;
+        var sheet = $('itemSheet');
+        sheet.textContent = '';
+        sheet.appendChild(el('h3', '', item.name));
+        if (item.description) sheet.appendChild(el('div', 'sub', item.description));
+
+        var priceLine = el('div', 'total');
+        var addButton = el('button', 'btn');
+        addButton.type = 'button';
+        var error = el('div', 'error');
+
+        function unitPrice() {
+          var extra = 0;
+          groups.forEach(function (group) {
+            group.options.forEach(function (option) {
+              if (chosen[group.id].indexOf(option.id) >= 0) extra += Number(option.priceDelta) || 0;
+            });
+          });
+          return (Number(item.price) || 0) + extra;
+        }
+        function refreshPrice() {
+          addButton.textContent = 'ใส่ตะกร้า · ' + money(unitPrice() * quantity);
+        }
+
+        groups.forEach(function (group) {
+          var limits = groupLimits(group);
+          var box = el('div', 'group');
+          var title = el('div', 'group-title', group.name + ' ');
+          var hint = limits.min > 0 ? 'ต้องเลือก' : 'เลือกได้';
+          if (limits.max === 1) hint += ' 1 อย่าง';
+          else if (limits.max > 1) hint += ' ไม่เกิน ' + limits.max + ' อย่าง';
+          title.appendChild(el('small', '', '(' + hint + ')'));
+          box.appendChild(title);
+          group.options.forEach(function (option) {
+            var label = el('label', 'opt');
+            var input = document.createElement('input');
+            input.type = limits.max === 1 ? 'radio' : 'checkbox';
+            input.name = 'group-' + group.id;
+            input.checked = chosen[group.id].indexOf(option.id) >= 0;
+            input.addEventListener('change', function () {
+              if (limits.max === 1) {
+                chosen[group.id] = [option.id];
+              } else if (input.checked) {
+                if (limits.max > 1 && chosen[group.id].length >= limits.max) {
+                  input.checked = false;
+                  error.textContent = group.name + ' เลือกได้ไม่เกิน ' + limits.max + ' อย่าง';
+                  return;
+                }
+                chosen[group.id].push(option.id);
+              } else {
+                chosen[group.id] = chosen[group.id].filter(function (id) { return id !== option.id; });
+              }
+              error.textContent = '';
+              refreshPrice();
+            });
+            label.appendChild(input);
+            label.appendChild(el('span', '', option.name));
+            var delta = Number(option.priceDelta) || 0;
+            if (delta) label.appendChild(el('small', '', (delta > 0 ? '+' : '') + money(delta)));
+            box.appendChild(label);
+          });
+          sheet.appendChild(box);
+        });
+
+        var qty = el('div', 'qty');
+        var minus = el('button', '', '−');
+        var plus = el('button', '', '+');
+        minus.type = 'button';
+        plus.type = 'button';
+        var qtyText = el('b', '', quantity);
+        minus.addEventListener('click', function () {
+          quantity = Math.max(1, quantity - 1);
+          qtyText.textContent = quantity;
+          refreshPrice();
+        });
+        plus.addEventListener('click', function () {
+          quantity = Math.min(20, quantity + 1);
+          qtyText.textContent = quantity;
+          refreshPrice();
+        });
+        qty.appendChild(minus);
+        qty.appendChild(qtyText);
+        qty.appendChild(plus);
+        sheet.appendChild(qty);
+
+        var note = document.createElement('textarea');
+        note.rows = 2;
+        note.maxLength = 200;
+        note.placeholder = 'หมายเหตุถึงครัว (ถ้ามี) เช่น ไม่เผ็ด';
+        sheet.appendChild(note);
+        sheet.appendChild(error);
+
+        addButton.addEventListener('click', function () {
+          for (var i = 0; i < groups.length; i += 1) {
+            var limits = groupLimits(groups[i]);
+            if (chosen[groups[i].id].length < limits.min) {
+              error.textContent = 'กรุณาเลือก ' + groups[i].name;
+              return;
+            }
+          }
+          var optionIds = [];
+          var optionNames = [];
+          groups.forEach(function (group) {
+            group.options.forEach(function (option) {
+              if (chosen[group.id].indexOf(option.id) >= 0) {
+                optionIds.push(option.id);
+                optionNames.push(option.name);
+              }
+            });
+          });
+          addToCart({
+            menuItemId: item.id,
+            name: item.name,
+            unitPrice: unitPrice(),
+            quantity: quantity,
+            optionIds: optionIds,
+            optionNames: optionNames,
+            note: note.value.trim() || undefined,
+          });
+          closeSheet('itemSheetBg');
+        });
+        var cancel = el('button', 'btn secondary', 'ยกเลิก');
+        cancel.type = 'button';
+        cancel.style.marginTop = '8px';
+        cancel.addEventListener('click', function () { closeSheet('itemSheetBg'); });
+        sheet.appendChild(priceLine);
+        sheet.appendChild(addButton);
+        sheet.appendChild(cancel);
+        refreshPrice();
+        openSheet('itemSheetBg');
+      }
+
+      // ---------------------------------------------------------------- ตะกร้า
+      function lineKey(line) {
+        return line.menuItemId + '|' + line.optionIds.slice().sort().join(',') + '|' + (line.note || '');
+      }
+      function addToCart(line) {
+        var key = lineKey(line);
+        var existing = state.cart.filter(function (row) { return lineKey(row) === key; })[0];
+        if (existing) existing.quantity = Math.min(20, existing.quantity + line.quantity);
+        else state.cart.push(line);
+        renderCartBar();
+      }
+      function cartCount() {
+        return state.cart.reduce(function (sum, line) { return sum + line.quantity; }, 0);
+      }
+      function cartTotal() {
+        return state.cart.reduce(function (sum, line) { return sum + line.unitPrice * line.quantity; }, 0);
+      }
+      function renderCartBar() {
+        var bar = $('cartbar');
+        var count = cartCount();
+        bar.classList.toggle('show', count > 0 && $('ticket').style.display !== 'block');
+        $('openCart').textContent = 'ดูตะกร้า ' + count + ' รายการ · ' + money(cartTotal());
+      }
+
+      function renderCartSheet() {
+        var sheet = $('cartSheet');
+        sheet.textContent = '';
+        sheet.appendChild(el('h3', '', 'ตะกร้าของคุณ'));
+        state.cart.forEach(function (line, index) {
+          var row = el('div', 'row');
+          var grow = el('div', 'grow');
+          grow.appendChild(el('div', '', line.name));
+          var extra = line.optionNames.join(', ');
+          if (line.note) extra = extra ? extra + ' · ' + line.note : line.note;
+          if (extra) grow.appendChild(el('div', 'sub', extra));
+          grow.appendChild(el('div', 'sub', money(line.unitPrice * line.quantity)));
+          row.appendChild(grow);
+          var mini = el('div', 'mini');
+          var minus = el('button', '', '−');
+          var plus = el('button', '', '+');
+          minus.type = 'button';
+          plus.type = 'button';
+          minus.addEventListener('click', function () {
+            line.quantity -= 1;
+            if (line.quantity <= 0) state.cart.splice(index, 1);
+            afterCartChange();
+          });
+          plus.addEventListener('click', function () {
+            line.quantity = Math.min(20, line.quantity + 1);
+            afterCartChange();
+          });
+          mini.appendChild(minus);
+          mini.appendChild(el('b', '', line.quantity));
+          mini.appendChild(plus);
+          row.appendChild(mini);
+          sheet.appendChild(row);
+        });
+        var total = el('div', 'total');
+        total.appendChild(el('span', '', 'ยอดโดยประมาณ'));
+        total.appendChild(el('span', '', money(cartTotal())));
+        sheet.appendChild(total);
+        sheet.appendChild(el('div', 'sub', 'ยอดจริงดูได้ที่บัตรคิวหลังส่งออเดอร์ (รวมส่วนลดหรือภาษีที่ร้านตั้งไว้)'));
+        var error = el('div', 'error');
+        sheet.appendChild(error);
+        var submit = el('button', 'btn', state.submitting ? 'กำลังส่ง…' : 'ส่งออเดอร์ แล้วไปชำระที่เคาน์เตอร์');
+        submit.type = 'button';
+        submit.disabled = state.submitting || state.cart.length === 0;
+        submit.addEventListener('click', function () { submitOrder(error); });
+        sheet.appendChild(el('div', '', ''));
+        sheet.appendChild(submit);
+        var back = el('button', 'btn secondary', 'เลือกเมนูเพิ่ม');
+        back.type = 'button';
+        back.style.marginTop = '8px';
+        back.addEventListener('click', function () { closeSheet('cartSheetBg'); });
+        sheet.appendChild(back);
+      }
+
+      function afterCartChange() {
+        renderCartBar();
+        if (!state.cart.length) closeSheet('cartSheetBg');
+        else renderCartSheet();
+      }
+
+      $('openCart').addEventListener('click', function () {
+        renderCartSheet();
+        openSheet('cartSheetBg');
+      });
+
+      function submitOrder(errorEl) {
+        if (state.submitting || !state.cart.length) return;
+        // เปิดเสียงไว้ตอนลูกค้าแตะ เบราว์เซอร์จะยอมให้ส่งเสียงตอนคิวเสร็จ
+        try {
+          var Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx && !state.audio) state.audio = new Ctx();
+          if (state.audio) state.audio.resume();
+        } catch (e) { /* ไม่มีเสียงก็ได้ */ }
+        state.submitting = true;
+        renderCartSheet();
+        var items = state.cart.map(function (line) {
+          var item = { menuItemId: line.menuItemId, quantity: line.quantity, optionIds: line.optionIds };
+          if (line.note) item.note = line.note;
+          return item;
+        });
+        request('POST', '/public/counter/' + encodeURIComponent(token) + '/orders', { items: items })
+          .then(function (data) {
+            state.submitting = false;
+            state.cart = [];
+            state.lastStage = data.stage;
+            closeSheet('cartSheetBg');
+            showTicket(data.ticket, data);
+          })
+          .catch(function (error) {
+            state.submitting = false;
+            renderCartSheet();
+            var target = $('cartSheet').querySelector('.error');
+            if (target) target.textContent = error.message;
+          });
+      }
+
+      // ---------------------------------------------------------------- แผ่นล่าง
+      function openSheet(id) { $(id).classList.add('show'); }
+      function closeSheet(id) { $(id).classList.remove('show'); }
+      ['itemSheetBg', 'cartSheetBg'].forEach(function (id) {
+        $(id).addEventListener('click', function (event) {
+          if (event.target === $(id)) closeSheet(id);
+        });
+      });
+
+      // ---------------------------------------------------------------- เริ่ม
+      function start() {
+        var saved = storedTicket();
+        if (saved) showTicket(saved, null);
+        if (!token) {
+          $('store').textContent = 'สั่งอาหาร';
+          if (!saved) {
+            $('menuMessage').hidden = false;
+            $('menuMessage').textContent = 'ลิงก์นี้ไม่ครบ กรุณาสแกน QR หน้าร้านอีกครั้ง';
+          }
+          return;
+        }
+        request('GET', '/public/counter/' + encodeURIComponent(token))
+          .then(function (info) {
+            $('store').textContent = info.storeName || 'สั่งอาหาร';
+            if (!saved) document.title = 'สั่งอาหาร · ' + (info.storeName || '');
+          })
+          .catch(function (error) {
+            $('store').textContent = 'สั่งอาหาร';
+            if (!saved) {
+              $('menuMessage').hidden = false;
+              $('menuMessage').textContent = error.message;
+            }
+          });
+        if (!saved) loadMenu();
+      }
+      start();
+    })();
+  </script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
-// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: receipt header/footer settings and credits.
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: receipt header/footer settings and credits; counter QR.
 
 /// ข้อความในหน้าตั้งค่าร้าน (SettingsPage) และตัวสลับภาษา
 const Map<String, String> settingsTranslationsTh = {
@@ -143,6 +143,16 @@ const Map<String, String> settingsTranslationsTh = {
       'ส่งใบวางบิล/เอกสารลูกหนี้เป็น PDF ทางอีเมลได้ (เซิร์ฟเวอร์ตั้งค่า SMTP แล้ว)',
   'settings_email_disabled':
       'ยังส่งอีเมลไม่ได้ — ผู้ดูแลเซิร์ฟเวอร์ต้องตั้ง SMTP_HOST ใน .env (ดาวน์โหลด PDF ยังใช้ได้)',
+  // POS MaxIT: QR หน้าร้านให้ลูกค้าสั่งเองแล้วได้เลขคิว
+  'settings_counter_qr_section': 'QR สั่งเองหน้าร้าน',
+  'settings_counter_qr_help':
+      'ลูกค้าที่ยืนรอสแกน QR นี้เพื่อสั่งเองแล้วได้เลขคิวบนมือถือ บิลขึ้นที่หน้าออเดอร์ว่ายังไม่ส่งครัว ครัวเริ่มทำหลังแคชเชียร์รับเงิน',
+  'settings_counter_qr_regenerate_confirm_title': 'เปลี่ยน QR หน้าร้าน?',
+  'settings_counter_qr_regenerate_confirm_message':
+      'QR เดิมที่พิมพ์ไว้จะสั่งไม่ได้ทันที ต้องพิมพ์ QR ใหม่ไปติดแทน บัตรคิวที่ลูกค้าได้ไปแล้วยังใช้ได้',
+  'settings_counter_qr_regenerate_success': 'เปลี่ยน QR หน้าร้านแล้ว',
+  'settings_counter_qr_demo_note':
+      'โหมดสาธิตแสดงหน้าตา QR เท่านั้น ลูกค้าสั่งจริงได้เมื่อต่อเครื่องแม่ข่าย',
 };
 
 const Map<String, String> settingsTranslationsEn = {
@@ -290,6 +300,16 @@ const Map<String, String> settingsTranslationsEn = {
       'Billing notes and other documents can be e-mailed as PDF (SMTP configured)',
   'settings_email_disabled':
       'E-mail is off — the server admin must set SMTP_HOST in .env (PDF download still works)',
+  // POS MaxIT: counter QR for walk-in customers
+  'settings_counter_qr_section': 'Counter self-order QR',
+  'settings_counter_qr_help':
+      'Walk-in customers scan this QR to order and get a queue number on their phone. The bill shows on the orders page as not sent to the kitchen, and the kitchen starts after the cashier takes payment.',
+  'settings_counter_qr_regenerate_confirm_title': 'Regenerate the counter QR?',
+  'settings_counter_qr_regenerate_confirm_message':
+      'The printed QR stops working right away, so print the new one. Queue tickets customers already have keep working.',
+  'settings_counter_qr_regenerate_success': 'Counter QR regenerated',
+  'settings_counter_qr_demo_note':
+      'Demo mode only shows the QR. Customers can order once the app runs with the shop server.',
 };
 
 const Map<String, String> settingsTranslationsKo = {
@@ -414,4 +434,14 @@ const Map<String, String> settingsTranslationsKo = {
   'settings_email_enabled': '청구서 등 문서를 PDF로 이메일 발송할 수 있습니다 (SMTP 설정됨)',
   'settings_email_disabled':
       '이메일 사용 불가 — 서버 관리자가 .env에 SMTP_HOST를 설정해야 합니다 (PDF 다운로드는 가능)',
+  // POS MaxIT: 매장 카운터 QR
+  'settings_counter_qr_section': '카운터 셀프 주문 QR',
+  'settings_counter_qr_help':
+      '매장에서 기다리는 손님이 이 QR을 스캔해 직접 주문하고 휴대폰으로 대기번호를 받습니다. 주문은 주문 화면에 주방 미전송으로 표시되고, 계산대에서 결제한 뒤 주방이 조리를 시작합니다.',
+  'settings_counter_qr_regenerate_confirm_title': '카운터 QR을 새로 만들까요?',
+  'settings_counter_qr_regenerate_confirm_message':
+      '인쇄해 둔 QR은 바로 사용할 수 없게 되니 새 QR을 인쇄해 붙여 주세요. 이미 받은 대기표는 계속 사용할 수 있습니다.',
+  'settings_counter_qr_regenerate_success': '카운터 QR을 새로 만들었습니다',
+  'settings_counter_qr_demo_note':
+      '데모 모드에서는 QR 모양만 보여 줍니다. 매장 서버에 연결하면 손님이 실제로 주문할 수 있습니다.',
 };
