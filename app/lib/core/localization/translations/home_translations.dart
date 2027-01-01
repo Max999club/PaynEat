@@ -1,6 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
-// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: product name.
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: product name; counter QR order alert.
 
 /// คำแปลของฟีเจอร์ home
 const Map<String, String> homeTranslationsTh = {
@@ -48,6 +48,10 @@ const Map<String, String> homeTranslationsTh = {
 
   // ขายตามน้ำหนัก/บาร์โค้ด/ขายเชื่อ (tickets 18–20)
   'home_nav_receivables': 'ลูกหนี้/ขายเชื่อ',
+  // POS MaxIT: แจ้งเตือนบิลที่ลูกค้าสั่งผ่าน QR หน้าร้าน
+  'home_counter_order_title': 'ลูกค้าสั่งผ่าน QR หน้าร้าน',
+  'home_counter_order_message': 'คิวที่ @number รอชำระ @total',
+  'home_counter_order_open': 'เปิดบิล',
 };
 
 const Map<String, String> homeTranslationsEn = {
@@ -95,6 +99,10 @@ const Map<String, String> homeTranslationsEn = {
   'home_drawer_brand_name': 'POS MaxIT',
 
   'home_nav_receivables': 'Receivables',
+  // POS MaxIT: counter QR order alert
+  'home_counter_order_title': 'New order from the counter QR',
+  'home_counter_order_message': 'Queue #@number is waiting to pay @total',
+  'home_counter_order_open': 'Open bill',
 };
 
 const Map<String, String> homeTranslationsKo = {
@@ -129,4 +137,8 @@ const Map<String, String> homeTranslationsKo = {
   'home_drawer_brand_name': 'POS MaxIT',
 
   'home_nav_receivables': '외상 매출',
+  // POS MaxIT: 카운터 QR 주문 알림
+  'home_counter_order_title': '카운터 QR로 새 주문이 들어왔습니다',
+  'home_counter_order_message': '대기번호 @number 결제 대기 @total',
+  'home_counter_order_open': '주문 열기',
 };

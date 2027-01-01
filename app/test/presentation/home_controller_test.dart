@@ -1,5 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: counter QR order detection.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -87,6 +88,50 @@ void main() {
 
     test('greeting คืนคำทักทายที่ไม่ว่างเปล่าเสมอ', () {
       expect(controller.greeting, isNotEmpty);
+    });
+
+    test(
+      'isCounterOrder จับเฉพาะบิลกลับบ้านแบบร่างที่ลูกค้าสั่งเอง (POS MaxIT)',
+      () {
+        Map<String, dynamic> order({
+          String type = OrderType.takeaway,
+          String status = OrderStatus.open,
+          int? waiterId,
+          int? queueNumber = 3,
+        }) => {
+          'id': 7,
+          'type': type,
+          'status': status,
+          'waiterId': waiterId,
+          'queueNumber': queueNumber,
+          'total': 10,
+        };
+
+        expect(HomeController.isCounterOrder(order()), isTrue);
+        expect(HomeController.isCounterOrder(order(waiterId: 2)), isFalse);
+        expect(
+          HomeController.isCounterOrder(order(type: OrderType.dineIn)),
+          isFalse,
+        );
+        expect(
+          HomeController.isCounterOrder(order(status: OrderStatus.inKitchen)),
+          isFalse,
+        );
+        expect(
+          HomeController.isCounterOrder(order(queueNumber: null)),
+          isFalse,
+        );
+        expect(HomeController.isCounterOrder('ไม่ใช่ออเดอร์'), isFalse);
+      },
+    );
+
+    test('แคชเชียร์เปิดหน้าหลักแล้วปิดได้โดยไม่พังแม้ยังไม่ได้ต่อ socket', () {
+      session.start(
+        user: _user(role: UserRole.cashier),
+        token: 't',
+      );
+      controller.onInit();
+      expect(controller.destinations, isNotEmpty);
     });
   });
 }
