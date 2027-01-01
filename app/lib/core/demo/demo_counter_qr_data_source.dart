@@ -18,7 +18,7 @@ class DemoCounterQrDataSource implements CounterQrRemoteDataSource {
   Future<String> regenerate() async {
     _version += 1;
     final suffix = _version.toRadixString(16).padLeft(4, '0');
-    _token = '00000000-0000-4000-8000-00000000';
+    _token = '00000000-0000-4000-8000-00000000$suffix';
     return _token;
   }
 }

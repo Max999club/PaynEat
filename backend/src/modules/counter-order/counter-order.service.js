@@ -57,9 +57,7 @@ const orderIdFromTicket = (ticket) => {
 
 /** สาขาแรกที่ยังเปิดอยู่ — ชุดร้านมีสาขาเดียว ร้านหลายสาขาใช้ QR หน้าร้านได้กับสาขาแรกเท่านั้น */
 const counterBranch = () =>
-  getDb()
-    .prepare('SELECT id, name FROM branches WHERE is_active = 1 ORDER BY id LIMIT 1')
-    .get();
+  getDb().prepare('SELECT id, name FROM branches WHERE is_active = 1 ORDER BY id LIMIT 1').get();
 
 const resolveCounter = (token) => {
   const stored = settingsRepository.get(TOKEN_KEY);
