@@ -1,6 +1,7 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
-// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: shop logo, address, phone and footer on the receipt.
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: shop logo, address, phone and footer on the receipt;
+// large takeaway queue number.
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -126,6 +127,21 @@ class ReceiptPage extends GetView<ReceiptController> {
                       ),
                     ),
                     const _DashedDivider(),
+                    // POS MaxIT: ร้านแบบยืนรอคิว ลูกค้าถือใบเสร็จไว้ดูเลขคิว จึงพิมพ์เลขคิวตัวใหญ่ไว้บนสุด
+                    if (order.queueNumber != null) ...[
+                      Center(
+                        child: Text(
+                          'order_queue_number_label'.trParams({
+                            'number': '${order.queueNumber}',
+                          }),
+                          style: const TextStyle(
+                            fontSize: 34,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                      ),
+                      const _DashedDivider(),
+                    ],
                     _KeyValue(
                       label: 'payment_receipt_order_code_label'.tr,
                       value: order.code,

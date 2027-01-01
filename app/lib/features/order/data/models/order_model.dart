@@ -1,5 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: queue number on kitchen items.
 
 import '../../domain/entities/order.dart';
 import '../../domain/entities/order_item.dart';
@@ -41,6 +42,7 @@ class OrderItemModel extends OrderItem {
     super.orderCode,
     super.tableName,
     super.orderType,
+    super.queueNumber,
     super.weightGrams,
   });
 
@@ -63,6 +65,7 @@ class OrderItemModel extends OrderItem {
     orderCode: json['orderCode'] as String?,
     tableName: json['tableName'] as String?,
     orderType: json['orderType'] as String?,
+    queueNumber: (json['queueNumber'] as num?)?.toInt(),
     options: (json['options'] as List? ?? const [])
         .whereType<Map<String, dynamic>>()
         .map(SelectedOptionModel.fromJson)

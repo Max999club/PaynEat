@@ -1,5 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: queue number on kitchen items.
 
 import '../../../../core/constants/app_constants.dart';
 
@@ -39,6 +40,7 @@ class OrderItem {
     this.orderCode,
     this.tableName,
     this.orderType,
+    this.queueNumber,
     this.weightGrams,
   });
 
@@ -70,6 +72,9 @@ class OrderItem {
   final String? orderCode;
   final String? tableName;
   final String? orderType;
+
+  /// เลขคิวของบิลกลับบ้าน (POS MaxIT) ให้จอครัวเรียกคิวแทนเลขโต๊ะ — null = ไม่มีเลขคิว
+  final int? queueNumber;
 
   String get statusLabel => OrderItemStatus.label(status);
   bool get isCancelled => status == OrderItemStatus.cancelled;

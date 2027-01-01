@@ -1,5 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: store-day takeaway queue numbers, paid takeaway orders on the kitchen screen and the queue board.
 
 import { getDb } from '../../db/index.js';
 
@@ -36,19 +37,53 @@ export const orderRepository = {
   /**
    * เลขคิวรับอาหารสำหรับ takeaway รันต่อวันแยกจาก `code` (เริ่มที่ 1 ใหม่ทุกวัน) — ใช้ตอนเรียก
    * ลูกค้ามารับอาหารหน้าร้าน (ดู docs/tickets/10-takeaway-delivery-flow.md)
+   *
+   * POS MaxIT: [dayStartIso] คือเวลาเริ่มวันของร้าน (UTC, ISO) — เดิมเทียบ `date('now')` ของ UTC
+   * คิวของร้านในไทยจึงเริ่มนับ 1 ใหม่ตอน 07:00 ระหว่างขายมื้อเช้า ไม่ส่งมา = แบบเดิม
    */
-  nextQueueNumber() {
-    const last = getDb()
-      .prepare(
-        `
+  nextQueueNumber(dayStartIso) {
+    const last = dayStartIso
+      ? getDb()
+          .prepare(
+            `
+        SELECT MAX(queue_number) AS maxNumber
+          FROM orders
+         WHERE type = 'takeaway'
+           AND julianday(created_at) >= julianday(?)
+      `,
+          )
+          .get(dayStartIso)
+      : getDb()
+          .prepare(
+            `
         SELECT MAX(queue_number) AS maxNumber
           FROM orders
          WHERE type = 'takeaway'
            AND date(created_at) = date('now')
       `,
-      )
-      .get();
+          )
+          .get();
     return (last?.maxNumber ?? 0) + 1;
+  },
+
+  /**
+   * ออเดอร์กลับบ้านของวันนี้ที่มีเลขคิว สำหรับจอเรียกคิว (POS MaxIT) — ข้ามบิลร่างที่ยังไม่ส่งครัวและยังไม่จ่าย
+   * (`open`) และบิลที่ยกเลิก
+   */
+  findTakeawayQueueSince(dayStartIso) {
+    return getDb()
+      .prepare(
+        `
+        SELECT id, queue_number, status
+          FROM orders
+         WHERE type = 'takeaway'
+           AND queue_number IS NOT NULL
+           AND status IN ('in_kitchen', 'served', 'paid')
+           AND julianday(created_at) >= julianday(?)
+         ORDER BY queue_number
+      `,
+      )
+      .all(dayStartIso);
   },
 
   findAll({
@@ -141,21 +176,30 @@ export const orderRepository = {
       .all(orderId);
   },
 
-  findItemsByStatuses(statuses) {
+  /**
+   * POS MaxIT: [paidTakeawaySince] (เวลาเริ่มวันของร้าน) ให้คิวครัวเห็นรายการของบิลกลับบ้านที่จ่ายก่อนทำด้วย
+   * ร้านแบบยืนรอคิวเก็บเงินตอนสั่ง บิลจึงปิด (`paid`) ก่อนครัวทำเสร็จ เดิมรายการหายจากจอครัวทันทีที่รับเงิน
+   * จำกัดเฉพาะวันนี้ รายการที่ลืมกดเสิร์ฟจะไม่ค้างบนจอข้ามวัน ไม่ส่งมา = แบบเดิม
+   */
+  findItemsByStatuses(statuses, { paidTakeawaySince } = {}) {
     const placeholders = statuses.map(() => '?').join(',');
+    const paidTakeaway = paidTakeawaySince
+      ? ` OR (o.status = 'paid' AND o.type = 'takeaway' AND julianday(o.created_at) >= julianday(?))`
+      : '';
     return getDb()
       .prepare(
         `
-        SELECT oi.*, o.code AS order_code, o.type AS order_type, t.name AS table_name
+        SELECT oi.*, o.code AS order_code, o.type AS order_type, o.queue_number AS queue_number,
+               t.name AS table_name
           FROM order_items oi
           JOIN orders o ON o.id = oi.order_id
           LEFT JOIN dining_tables t ON t.id = o.table_id
          WHERE oi.status IN (${placeholders})
-           AND o.status IN ('in_kitchen', 'served')
+           AND (o.status IN ('in_kitchen', 'served')${paidTakeaway})
          ORDER BY oi.created_at
       `,
       )
-      .all(...statuses);
+      .all(...statuses, ...(paidTakeawaySince ? [paidTakeawaySince] : []));
   },
 
   findItemById(itemId) {

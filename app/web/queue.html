@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<!--
+  Copyright 2026 Suruch Chakrapeesirisuk
+  SPDX-License-Identifier: Apache-2.0
+  Added by MaxIT Chanthaburi (POS MaxIT), 2027: customer-facing queue board for stand-and-wait shops.
+
+  จอเรียกคิว — เปิดที่ http://<IP เครื่องแม่ข่าย>:8080/queue.html บนมือถือ แท็บเล็ต หรือทีวีที่มีเว็บเบราว์เซอร์
+  ไม่ต้อง login ถามเซิร์ฟเวอร์ทุก 3 วินาที ได้แค่ชื่อร้านกับเลขคิวของวันนี้
+-->
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <title>จอเรียกคิว</title>
+  <style>
+    :root {
+      --bg: #111827;
+      --panel: #1f2937;
+      --text: #f9fafb;
+      --muted: #9ca3af;
+      --prep: #f59e0b;
+      --ready: #22c55e;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Sarabun", "Noto Sans Thai", "Leelawadee UI", Tahoma, system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px;
+      background: #0b1220;
+    }
+    #store { font-size: clamp(20px, 3.2vw, 40px); font-weight: 800; flex: 1; }
+    #clock { font-size: clamp(16px, 2.4vw, 30px); color: var(--muted); font-variant-numeric: tabular-nums; }
+    button {
+      font: inherit;
+      font-size: clamp(14px, 1.6vw, 20px);
+      border: 0;
+      border-radius: 10px;
+      padding: 8px 14px;
+      cursor: pointer;
+      background: #374151;
+      color: var(--text);
+    }
+    button.attention { background: var(--prep); color: #111827; font-weight: 800; }
+    #offline {
+      display: none;
+      background: #b91c1c;
+      color: #fff;
+      text-align: center;
+      padding: 6px;
+      font-size: clamp(14px, 2vw, 22px);
+    }
+    body.is-offline #offline { display: block; }
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 12px;
+      padding: 12px;
+      min-height: 0;
+    }
+    section {
+      background: var(--panel);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    h2 {
+      margin: 0 0 10px;
+      font-size: clamp(22px, 3.4vw, 44px);
+      text-align: center;
+      padding: 6px;
+      border-radius: 10px;
+    }
+    #col-prep h2 { background: rgba(245, 158, 11, 0.18); color: var(--prep); }
+    #col-ready h2 { background: rgba(34, 197, 94, 0.18); color: var(--ready); }
+    .grid {
+      flex: 1;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 10px;
+      overflow: hidden;
+    }
+    .num {
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      border-radius: 12px;
+      text-align: center;
+      line-height: 1.15;
+    }
+    #prep .num {
+      font-size: clamp(28px, 5vw, 72px);
+      min-width: 2.2em;
+      padding: 4px 10px;
+      background: #374151;
+      color: var(--prep);
+    }
+    #ready .num {
+      font-size: clamp(40px, 8vw, 120px);
+      min-width: 2em;
+      padding: 4px 14px;
+      background: var(--ready);
+      color: #052e16;
+    }
+    #ready .num.fresh { animation: flash 1s ease-in-out 6; }
+    @keyframes flash {
+      0%, 100% { transform: scale(1); box-shadow: none; }
+      50% { transform: scale(1.08); box-shadow: 0 0 0 6px #fde68a; }
+    }
+    .empty { color: var(--muted); font-size: clamp(16px, 2.2vw, 26px); margin: auto; text-align: center; }
+    footer { text-align: center; color: var(--muted); padding: 4px 8px 8px; font-size: clamp(12px, 1.4vw, 18px); }
+    @media (max-width: 640px) and (orientation: portrait) {
+      body { overflow: auto; }
+      main { grid-template-columns: 1fr; }
+      #col-ready { order: -1; }
+      .grid { overflow: visible; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div id="store">จอเรียกคิว</div>
+    <div id="clock"></div>
+    <button id="sound" class="attention" type="button">🔔 แตะเพื่อเปิดเสียง</button>
+    <button id="full" type="button">เต็มจอ</button>
+  </header>
+  <div id="offline">ต่อเครื่องแม่ข่ายไม่ได้ กำลังลองใหม่…</div>
+  <main>
+    <section id="col-prep">
+      <h2>กำลังทำ</h2>
+      <div id="prep" class="grid"></div>
+    </section>
+    <section id="col-ready">
+      <h2>เสร็จแล้ว รับได้เลย</h2>
+      <div id="ready" class="grid"></div>
+    </section>
+  </main>
+  <footer>POS MaxIT</footer>
+
+  <script>
+    (function () {
+      'use strict';
+      var POLL_MS = 3000;
+      var prepEl = document.getElementById('prep');
+      var readyEl = document.getElementById('ready');
+      var storeEl = document.getElementById('store');
+      var clockEl = document.getElementById('clock');
+      var soundBtn = document.getElementById('sound');
+      var fullBtn = document.getElementById('full');
+
+      var audioCtx = null;
+      var soundOn = false;
+      var knownReady = null; // null = ยังไม่เคยโหลด ไม่ต้องส่งเสียงรอบแรก
+      var thaiVoice = null;
+
+      function pickVoice() {
+        if (!('speechSynthesis' in window)) return;
+        var voices = window.speechSynthesis.getVoices() || [];
+        for (var i = 0; i < voices.length; i++) {
+          if (/^th/i.test(voices[i].lang)) { thaiVoice = voices[i]; return; }
+        }
+      }
+      if ('speechSynthesis' in window) {
+        pickVoice();
+        window.speechSynthesis.onvoiceschanged = pickVoice;
+      }
+
+      function beep() {
+        if (!soundOn || !audioCtx) return;
+        var now = audioCtx.currentTime;
+        [0, 0.35].forEach(function (offset, index) {
+          var osc = audioCtx.createOscillator();
+          var gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = index === 0 ? 880 : 660;
+          gain.gain.setValueAtTime(0.0001, now + offset);
+          gain.gain.exponentialRampToValueAtTime(0.6, now + offset + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.3);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.32);
+        });
+      }
+
+      function announce(numbers) {
+        beep();
+        if (!soundOn || !thaiVoice || !numbers.length) return;
+        try {
+          var text = numbers.map(function (n) { return 'คิวที่ ' + n; }).join(' ') + ' เสร็จแล้ว';
+          var utter = new SpeechSynthesisUtterance(text);
+          utter.voice = thaiVoice;
+          utter.lang = thaiVoice.lang;
+          utter.rate = 0.9;
+          setTimeout(function () { window.speechSynthesis.speak(utter); }, 800);
+        } catch (e) { /* บางเครื่องพูดไม่ได้ ใช้เสียงติ๊งอย่างเดียว */ }
+      }
+
+      soundBtn.addEventListener('click', function () {
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) { soundBtn.textContent = 'เครื่องนี้เปิดเสียงไม่ได้'; return; }
+        if (!audioCtx) audioCtx = new Ctx();
+        audioCtx.resume();
+        soundOn = !soundOn;
+        soundBtn.textContent = soundOn ? '🔔 เสียงเปิดอยู่' : '🔕 เสียงปิดอยู่';
+        soundBtn.classList.toggle('attention', !soundOn);
+        if (soundOn) beep();
+      });
+
+      fullBtn.addEventListener('click', function () {
+        var el = document.documentElement;
+        if (document.fullscreenElement || document.webkitFullscreenElement) {
+          (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        } else if (el.requestFullscreen) {
+          el.requestFullscreen().catch(function () {});
+        } else if (el.webkitRequestFullscreen) {
+          el.webkitRequestFullscreen();
+        }
+      });
+
+      // กันจอดับระหว่างเปิดทิ้งไว้ (เครื่องที่รองรับ)
+      function keepAwake() {
+        if (navigator.wakeLock && document.visibilityState === 'visible') {
+          navigator.wakeLock.request('screen').catch(function () {});
+        }
+      }
+      document.addEventListener('visibilitychange', keepAwake);
+      keepAwake();
+
+      function tick() {
+        var d = new Date();
+        clockEl.textContent = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+      }
+      tick();
+      setInterval(tick, 10000);
+
+      function render(el, numbers, fresh, emptyText) {
+        el.textContent = '';
+        if (!numbers.length) {
+          var empty = document.createElement('div');
+          empty.className = 'empty';
+          empty.textContent = emptyText;
+          el.appendChild(empty);
+          return;
+        }
+        numbers.forEach(function (n) {
+          var box = document.createElement('div');
+          box.className = 'num' + (fresh && fresh.indexOf(n) >= 0 ? ' fresh' : '');
+          box.textContent = String(n);
+          el.appendChild(box);
+        });
+      }
+
+      var freshUntil = {};
+
+      function toNumbers(list) {
+        return (Array.isArray(list) ? list : [])
+          .map(function (n) { return Number(n); })
+          .filter(function (n) { return Number.isFinite(n); });
+      }
+
+      function load() {
+        fetch('/api/v1/public/queue-board', { cache: 'no-store' })
+          .then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+          })
+          .then(function (body) {
+            var data = (body && body.data) || {};
+            document.body.classList.remove('is-offline');
+            if (data.storeName) {
+              storeEl.textContent = data.storeName;
+              document.title = 'จอเรียกคิว · ' + data.storeName;
+            }
+            var prep = toNumbers(data.preparing);
+            var ready = toNumbers(data.ready);
+            var now = Date.now();
+            var added = [];
+            if (knownReady) {
+              ready.forEach(function (n) {
+                if (knownReady.indexOf(n) < 0) { added.push(n); freshUntil[n] = now + 8000; }
+              });
+            }
+            knownReady = ready;
+            var fresh = ready.filter(function (n) { return freshUntil[n] && freshUntil[n] > now; });
+            // เลขที่เสร็จล่าสุดขึ้นก่อน ลูกค้าหาเลขตัวเองเจอเร็ว
+            render(readyEl, ready.slice().reverse(), fresh, 'ยังไม่มีคิวที่เสร็จ');
+            render(prepEl, prep, null, 'ไม่มีคิวที่รอทำ');
+            if (added.length) announce(added);
+          })
+          .catch(function () {
+            document.body.classList.add('is-offline');
+          })
+          .then(function () {
+            setTimeout(load, POLL_MS);
+          });
+      }
+      load();
+    })();
+  </script>
+</body>
+</html>
