@@ -1,5 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: pre-clear-sales reason.
 
 /// คำแปลของส่วน "สำรองข้อมูล" ในหน้าตั้งค่าและแถบเตือนบนหน้าหลัก (ดู docs/tickets/33-automatic-backup.md)
 const Map<String, String> backupTranslationsTh = {
@@ -48,6 +49,7 @@ const Map<String, String> backupTranslationsTh = {
   'backup_reason_pre_migration': 'ก่อนอัปเดตฐานข้อมูล',
   'backup_reason_manual': 'กดสำรองเอง',
   'backup_reason_pre_restore': 'ก่อนกู้คืน',
+  'backup_reason_pre_clear_sales': 'ก่อนล้างยอดทดสอบ',
 };
 
 const Map<String, String> backupTranslationsEn = {
@@ -96,6 +98,7 @@ const Map<String, String> backupTranslationsEn = {
   'backup_reason_pre_migration': 'before a database update',
   'backup_reason_manual': 'manual',
   'backup_reason_pre_restore': 'before a restore',
+  'backup_reason_pre_clear_sales': 'before clearing test sales',
 };
 
 const Map<String, String> backupTranslationsKo = {
@@ -140,4 +143,5 @@ const Map<String, String> backupTranslationsKo = {
   'backup_reason_pre_migration': '데이터베이스 업데이트 전',
   'backup_reason_manual': '수동',
   'backup_reason_pre_restore': '복원 전',
+  'backup_reason_pre_clear_sales': '테스트 매출 지우기 전',
 };

@@ -50,7 +50,7 @@ export const testSalesService = {
    * สำรองฐานข้อมูลทั้งไฟล์ก่อนเสมอ ถ้าสำรองไม่สำเร็จจะไม่ลบ กู้คืนจากไฟล์สำรองได้ตามคู่มือขั้นที่ 5
    */
   async clear(actorUser) {
-    const backup = await backupService.createBackup('before-clear-test-sales');
+    const backup = await backupService.createBackup('pre-clear-sales');
     // DISABLED = ฐานข้อมูลในหน่วยความจำ (เทสต์) ไม่มีไฟล์ให้สำรอง
     if (!backup.ok && backup.code !== 'DISABLED') {
       throw ApiError.conflict('สำรองข้อมูลไม่สำเร็จ จึงยังไม่ได้ล้างยอด กรุณาลองใหม่อีกครั้ง');

@@ -1,5 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: pre-clear-sales backup reason.
 
 /**
  * ชื่อไฟล์สำรองและกติกาการเก็บย้อนหลัง (ticket 33, DECISIONS #90) — ฟังก์ชันล้วน ไม่แตะดิสก์ ให้เทสต์ส่งเวลาเองได้
@@ -15,6 +16,8 @@ export const BACKUP_REASONS = Object.freeze([
   'pre-migration',
   'manual',
   'pre-restore',
+  // POS MaxIT: ก่อนล้างยอดทดสอบ (DECISIONS #113)
+  'pre-clear-sales',
 ]);
 
 const HOUR = 60 * 60 * 1000;
@@ -22,9 +25,9 @@ const DAY = 24 * HOUR;
 
 /** ไฟล์ใน 48 ชั่วโมงล่าสุดเก็บทุกไฟล์ */
 export const KEEP_ALL_WITHIN_MS = 48 * HOUR;
-/** ไฟล์ก่อน migration และก่อนกู้คืนเก็บ 90 วัน — เป็นทางถอยเวอร์ชัน (DECISIONS #79) */
+/** ไฟล์ก่อน migration ก่อนกู้คืน และก่อนล้างยอดทดสอบเก็บ 90 วัน — เป็นทางถอยเวอร์ชัน (DECISIONS #79) */
 export const KEEP_SAFETY_COPIES_DAYS = 90;
-const SAFETY_REASONS = new Set(['pre-migration', 'pre-restore']);
+const SAFETY_REASONS = new Set(['pre-migration', 'pre-restore', 'pre-clear-sales']);
 
 const pad = (value, length = 2) => String(Math.abs(value)).padStart(length, '0');
 
