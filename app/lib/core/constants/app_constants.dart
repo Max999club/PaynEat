@@ -1,5 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: item status buttons only for roles the server allows.
 
 import 'package:get/get.dart';
 
@@ -43,6 +44,11 @@ class UserRole {
       role == admin || role == manager || role == waiter || role == cashier;
   static bool canCollectPayment(String role) =>
       role == admin || role == manager || role == cashier || role == waiter;
+
+  /// เดินสถานะอาหาร (รอทำ → กำลังทำ → พร้อมเสิร์ฟ → เสิร์ฟแล้ว) — ตรงกับ
+  /// PATCH /orders/:id/items/:itemId/status ใน order.routes.js แคชเชียร์ไม่มีสิทธิ์นี้
+  static bool canUpdateItemStatus(String role) =>
+      role == admin || role == manager || role == kitchen || role == waiter;
   static bool canSeeReports(String role) =>
       role == admin || role == manager || role == cashier;
 

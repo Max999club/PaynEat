@@ -1,5 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: item status permission.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:payneat_pos/core/constants/app_constants.dart';
@@ -172,25 +173,30 @@ void main() {
       },
     );
 
-    test(
-      'canManage / canCollectPayment อ่านสิทธิ์จากผู้ใช้ปัจจุบันในเซสชัน',
-      () {
-        expect(controller.canManage, isFalse);
-        expect(controller.canCollectPayment, isFalse);
+    test('canManage / canCollectPayment อ่านสิทธิ์จากผู้ใช้ปัจจุบันในเซสชัน', () {
+      expect(controller.canManage, isFalse);
+      expect(controller.canCollectPayment, isFalse);
 
-        session.start(
-          user: _user(role: UserRole.manager),
-          token: 't',
-        );
-        expect(controller.canManage, isTrue);
+      session.start(
+        user: _user(role: UserRole.manager),
+        token: 't',
+      );
+      expect(controller.canManage, isTrue);
 
-        session.start(
-          user: _user(role: UserRole.cashier),
-          token: 't',
-        );
-        expect(controller.canCollectPayment, isTrue);
-      },
-    );
+      session.start(
+        user: _user(role: UserRole.cashier),
+        token: 't',
+      );
+      expect(controller.canCollectPayment, isTrue);
+      // แคชเชียร์เดินสถานะอาหารไม่ได้ (เซิร์ฟเวอร์ตอบ 403) ปุ่ม "เริ่มทำ" จึงต้องไม่แสดง
+      expect(controller.canUpdateItemStatus, isFalse);
+
+      session.start(
+        user: _user(role: UserRole.kitchen),
+        token: 't',
+      );
+      expect(controller.canUpdateItemStatus, isTrue);
+    });
 
     test(
       // Order.== เทียบแค่ id ทำให้ GetX คิดว่าค่าเดิม "ไม่เปลี่ยน" ถ้าไม่รีเซ็ตเป็น null

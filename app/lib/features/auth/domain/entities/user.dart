@@ -1,5 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: item status permission.
 
 import '../../../../core/constants/app_constants.dart';
 
@@ -30,6 +31,7 @@ class User {
   bool get isManagement => UserRole.isManagement(role);
   bool get canTakeOrder => UserRole.canTakeOrder(role);
   bool get canCollectPayment => UserRole.canCollectPayment(role);
+  bool get canUpdateItemStatus => UserRole.canUpdateItemStatus(role);
   bool get canSeeReports => UserRole.canSeeReports(role);
   bool get canHandleCredit => UserRole.canHandleCredit(role);
   bool get isKitchen => role == UserRole.kitchen;
