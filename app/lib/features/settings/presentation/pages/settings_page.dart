@@ -1,7 +1,7 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
 // Modified by MaxIT Chanthaburi (POS MaxIT), 2027: receipt header/footer settings and credits;
-// counter QR card.
+// counter QR card; clear test sales card.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -23,8 +23,10 @@ import '../../../erp_connection/presentation/widgets/erp_connection_card.dart';
 import '../controllers/counter_qr_controller.dart';
 import '../controllers/printer_settings_controller.dart';
 import '../controllers/settings_controller.dart';
+import '../controllers/test_sales_controller.dart';
 import '../widgets/counter_qr_card.dart';
 import '../widgets/store_logo_picker.dart';
+import '../widgets/test_sales_card.dart';
 import '../widgets/time_zone_field.dart';
 
 /// ตั้งค่าร้าน (admin/manager)
@@ -446,6 +448,15 @@ class SettingsPage extends GetView<SettingsController> {
               constraints: const BoxConstraints(maxWidth: 620),
               child: const BackupCard(),
             ),
+            // POS MaxIT: ล้างยอดทดสอบ — admin เท่านั้น อยู่ถัดจากสำรองข้อมูล ไม่แสดงในโหมดสาธิต
+            if (!AppConfig.demoMode &&
+                Get.isRegistered<TestSalesController>()) ...[
+              const SizedBox(height: 12),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 620),
+                child: const TestSalesCard(),
+              ),
+            ],
           ],
           // POS MaxIT: QR หน้าร้าน — ลงทะเบียนไว้ใน HomeBinding เทสต์ที่สร้างหน้านี้ลำพังจึงไม่เห็นการ์ดนี้
           if (Get.isRegistered<CounterQrController>()) ...[

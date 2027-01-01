@@ -1,6 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
-// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: printing route; counter QR routes.
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: printing route; counter QR routes; clear test sales.
 
 import { Router } from 'express';
 import authRoutes from './modules/auth/auth.routes.js';
@@ -26,6 +26,7 @@ import {
   counterAdminRouter,
   counterPublicRouter,
 } from './modules/counter-order/counter-order.routes.js';
+import testSalesRoutes from './modules/test-sales/test-sales.routes.js';
 import receivableRoutes from './modules/receivables/receivable.routes.js';
 import scaleRoutes from './modules/scale/scale.routes.js';
 import erpRoutes from './modules/erp/erp.routes.js';
@@ -60,5 +61,6 @@ router.use('/backups', backupRoutes);
 // POS MaxIT (Modified by MaxIT Chanthaburi, 2027): พิมพ์ใบเสร็จจากหน้าเว็บผ่านเครื่องแม่ข่าย
 router.use('/printing', printingRoutes);
 router.use('/counter-qr', counterAdminRouter);
+router.use('/test-sales', testSalesRoutes);
 
 export default router;

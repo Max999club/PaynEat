@@ -1,6 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
-// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: receipt header/footer settings and credits; counter QR.
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: receipt header/footer settings and credits; counter QR; clear test sales.
 
 /// ข้อความในหน้าตั้งค่าร้าน (SettingsPage) และตัวสลับภาษา
 const Map<String, String> settingsTranslationsTh = {
@@ -153,6 +153,18 @@ const Map<String, String> settingsTranslationsTh = {
   'settings_counter_qr_regenerate_success': 'เปลี่ยน QR หน้าร้านแล้ว',
   'settings_counter_qr_demo_note':
       'โหมดสาธิตแสดงหน้าตา QR เท่านั้น ลูกค้าสั่งจริงได้เมื่อต่อเครื่องแม่ข่าย',
+  // POS MaxIT: ล้างยอดทดสอบ
+  'settings_test_sales_title': 'ล้างยอดทดสอบ',
+  'settings_test_sales_subtitle':
+      'ลบบิล การชำระเงิน และกะที่ทดลองขาย ก่อนร้านเปิดขายจริงหรือก่อนส่งมอบเครื่อง เมนู พนักงาน รหัสผ่าน QR และตั้งค่าร้านอยู่ครบ',
+  'settings_test_sales_count':
+      'ตอนนี้มี @orders ออเดอร์ @payments รายการชำระเงิน @shifts กะ',
+  'settings_test_sales_button': 'ล้างยอดทดสอบ',
+  'settings_test_sales_confirm_title': 'ล้างยอดขายทั้งหมด?',
+  'settings_test_sales_confirm_message':
+      'ระบบจะสำรองข้อมูลก่อน แล้วลบบิล การชำระเงิน ใบกำกับภาษี กะ และแต้มลูกค้า ยอดในรายงานจะกลับเป็นศูนย์ สต๊อกวัตถุดิบไม่ถูกคืน',
+  'settings_test_sales_type_hint': 'พิมพ์คำว่า "@text" เพื่อยืนยัน',
+  'settings_test_sales_success': 'ล้างยอดทดสอบแล้ว @orders ออเดอร์',
 };
 
 const Map<String, String> settingsTranslationsEn = {
@@ -310,6 +322,18 @@ const Map<String, String> settingsTranslationsEn = {
   'settings_counter_qr_regenerate_success': 'Counter QR regenerated',
   'settings_counter_qr_demo_note':
       'Demo mode only shows the QR. Customers can order once the app runs with the shop server.',
+  // POS MaxIT: clear test sales
+  'settings_test_sales_title': 'Clear test sales',
+  'settings_test_sales_subtitle':
+      'Delete the bills, payments and shifts from trial runs before the shop goes live or before handing the kit over. Menu, staff, passwords, QR codes and shop settings stay.',
+  'settings_test_sales_count':
+      '@orders orders, @payments payments, @shifts shifts right now',
+  'settings_test_sales_button': 'Clear test sales',
+  'settings_test_sales_confirm_title': 'Clear all sales?',
+  'settings_test_sales_confirm_message':
+      'A backup is made first. Then bills, payments, tax invoices, shifts and customer points are deleted and reports go back to zero. Ingredient stock is not restored.',
+  'settings_test_sales_type_hint': 'Type "@text" to confirm',
+  'settings_test_sales_success': 'Cleared @orders test orders',
 };
 
 const Map<String, String> settingsTranslationsKo = {
@@ -444,4 +468,15 @@ const Map<String, String> settingsTranslationsKo = {
   'settings_counter_qr_regenerate_success': '카운터 QR을 새로 만들었습니다',
   'settings_counter_qr_demo_note':
       '데모 모드에서는 QR 모양만 보여 줍니다. 매장 서버에 연결하면 손님이 실제로 주문할 수 있습니다.',
+  // POS MaxIT: 테스트 매출 지우기
+  'settings_test_sales_title': '테스트 매출 지우기',
+  'settings_test_sales_subtitle':
+      '실제 영업 전이나 장비를 넘기기 전에 시험 판매한 주문, 결제, 근무를 지웁니다. 메뉴, 직원, 비밀번호, QR과 매장 설정은 그대로 남습니다.',
+  'settings_test_sales_count': '현재 주문 @orders건, 결제 @payments건, 근무 @shifts건',
+  'settings_test_sales_button': '테스트 매출 지우기',
+  'settings_test_sales_confirm_title': '모든 매출을 지울까요?',
+  'settings_test_sales_confirm_message':
+      '먼저 백업한 다음 주문, 결제, 세금계산서, 근무와 고객 포인트를 지우고 보고서를 0으로 되돌립니다. 재료 재고는 되돌리지 않습니다.',
+  'settings_test_sales_type_hint': '확인하려면 "@text"을(를) 입력하세요',
+  'settings_test_sales_success': '테스트 주문 @orders건을 지웠습니다',
 };

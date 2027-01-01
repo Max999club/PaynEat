@@ -1,6 +1,6 @@
 // Copyright 2026 Suruch Chakrapeesirisuk
 // SPDX-License-Identifier: Apache-2.0
-// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: counter QR bindings.
+// Modified by MaxIT Chanthaburi (POS MaxIT), 2027: counter QR and clear-test-sales bindings.
 
 import 'package:get/get.dart';
 
@@ -43,8 +43,10 @@ import '../../../features/self_order/domain/usecases/get_self_order_menu_usecase
 import '../../../features/self_order/domain/usecases/get_self_order_table_usecase.dart';
 import '../../../features/settings/domain/repositories/counter_qr_repository.dart';
 import '../../../features/settings/domain/repositories/settings_repository.dart';
+import '../../../features/settings/domain/repositories/test_sales_repository.dart';
 import '../../../features/settings/domain/usecases/counter_qr_usecases.dart';
 import '../../../features/settings/domain/usecases/settings_usecases.dart';
+import '../../../features/settings/domain/usecases/test_sales_usecases.dart';
 import '../../../features/shift/domain/repositories/shift_repository.dart';
 import '../../../features/shift/domain/usecases/shift_usecases.dart';
 import '../../../features/shift/presentation/controllers/shift_controller.dart';
@@ -484,6 +486,14 @@ void bindUseCases() {
   );
   Get.lazyPut(
     () => RegenerateCounterQrTokenUseCase(Get.find<CounterQrRepository>()),
+    fenix: true,
+  );
+  Get.lazyPut(
+    () => GetTestSalesSummaryUseCase(Get.find<TestSalesRepository>()),
+    fenix: true,
+  );
+  Get.lazyPut(
+    () => ClearTestSalesUseCase(Get.find<TestSalesRepository>()),
     fenix: true,
   );
   Get.lazyPut(
